@@ -1,0 +1,119 @@
+@page
+@model BingoOverlay.Pages.Admin.CountdownModel
+
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Panel odliczania";
+}
+
+@Html.AntiForgeryToken()
+
+<link rel="stylesheet" href="~/css/admin.css" />
+
+<div class="admin-container">
+
+    <h1>⏱️ Panel odliczania</h1>
+
+    <div class="settings-section">
+            <div class="settings-card mb-3 mt-2">
+
+                <label for="countdownMinutes" class="form-label">
+                    Czas odliczania (minuty)
+                </label>
+
+                <div class="countdown-duration-input mb-2">
+
+                    <input type="number"
+                           id="countdownMinutes"
+                           class="form-control"
+                           min="1"
+                           max="1440"
+                           step="1"
+                           value="@(Math.Max(1, Model.Settings.DurationSeconds / 60))"
+                           placeholder="Wpisz liczbę minut" />
+
+                    <button type="button"
+                            class="btn btn-primary"
+                            id="setCountdownDuration">
+                        Ustaw czas
+                    </button>
+
+                </div>
+
+            
+
+                <div class="mb-3">
+
+                    <button type="button"
+                            class="btn btn-success"
+                            id="startCountdown">
+                        Start
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-warning"
+                            id="pauseCountdown">
+                        Pauza
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-danger"
+                            id="resetCountdown">
+                        Reset
+                    </button>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label for="countdownDigitColor"
+                           class="form-label">
+                        Kolor cyfr
+                    </label>
+
+                    <input type="color"
+                           id="countdownDigitColor"
+                           value="@Model.Settings.DigitColor"
+                           class="form-control form-control-color" />
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label for="countdownBackgroundColor"
+                           class="form-label">
+                        Kolor tła
+                    </label>
+
+                    <input type="color"
+                           id="countdownBackgroundColor"
+                           value="@Model.Settings.BackgroundColor"
+                           class="form-control form-control-color" />
+
+                </div>
+
+                <div class="form-check mb-3">
+
+                    <input type="checkbox"
+                           class="form-check-input"
+                           id="countdownTransparentBackground"
+                           @(Model.Settings.TransparentBackground ? "checked" : "") />
+
+                    <label class="form-check-label"
+                           for="countdownTransparentBackground">
+                        Przezroczyste tło
+                    </label>
+
+                </div>
+
+                <button type="button"
+                        class="btn btn-primary"
+                        id="saveCountdownAppearance">
+                    💾 Zapisz wygląd odliczania
+                </button>
+
+        </div>
+    </div>
+</div>
+
+<script src="~/js/admin-countdown.js" asp-append-version="true"></script>

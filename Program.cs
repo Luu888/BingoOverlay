@@ -5,7 +5,10 @@ using BingoOverlay.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using System.Diagnostics;
+using System.Windows.Forms;
 
+
+const string BingoConnectionString = "Data Source=bingo.db";
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,8 +29,7 @@ builder.Services.AddHttpClient();
 builder.Services.AddDbContext<BingoDbContext>(
     options =>
     {
-        options.UseSqlite(
-            "Data Source=bingo.db");
+        options.UseSqlite(BingoConnectionString);
     });
 
 
@@ -43,6 +45,13 @@ builder.Services.Configure<TwitchOptions>(
 
 var app = builder.Build();
 
+// Autoaktualizacja przed startem serwera i migracjami – nowa wersja sama zmigruje istniejącą bazę.
+AutoUpdater.CleanupOldFilesInBackground();
+if (await AutoUpdater.CheckAndUpdateAsync(args, BingoConnectionString))
+{
+    await app.DisposeAsync();
+    return;
+}
 
 app.UseStaticFiles();
 
@@ -122,4 +131,7 @@ app.Lifetime.ApplicationStarted.Register(() =>
     });
 });
 
-app.Run();
+await app.StartAsync();
+
+Application.Run(new TrayApplicationContext(app));
+

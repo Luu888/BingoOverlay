@@ -13,7 +13,6 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@latest/dist/browser/signalr.min.js"></script>
-<script src="~/js/countdown.js" asp-append-version="true"></script>
 
 <script>
     window.initialCountdown = {
@@ -27,4 +26,4 @@
         backgroundColor: '@Model.Settings.BackgroundColor',
         transparentBackground: @Model.Settings.TransparentBackground.ToString().ToLowerInvariant()
     };
-</script>
+</script><script src="~/js/countdown.js" asp-append-version="true"></script>

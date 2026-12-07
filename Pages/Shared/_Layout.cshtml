@@ -23,20 +23,21 @@
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
 
                     <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Overlay">Bingo - nakładka OBS</a>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Bingo</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" asp-area="" asp-page="/Overlay">Nakładka OBS</a></li>
+                                <li><a class="dropdown-item" asp-area="" asp-page="/Admin/Index">Panel admina</a></li>
+                                <li><a class="dropdown-item" asp-controller="Appearance" asp-action="Index">🎨 Dostosowanie wyglądu</a></li>
+                            </ul>
                         </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Countdown">Odliczanie - nakładka OBS</a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Admin/Index">Panel admina</a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Appearance" asp-action="Index">🎨 Dostosowanie wyglądu</a>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Odliczanie</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" asp-area="" asp-page="/Countdown">Nakładka OBS</a></li>
+                                <li><a class="dropdown-item" asp-area="" asp-page="/Admin/Countdown">Panel admina</a></li>
+                            </ul>
                         </li>
                     </ul>
 
