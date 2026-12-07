@@ -9,11 +9,6 @@ using Microsoft.Data.Sqlite;
 
 namespace BingoOverlay.Services;
 
-/// <summary>
-/// Sprawdza przy starcie najnowszy release na GitHubie i – za zgodą użytkownika – podmienia pliki aplikacji.
-/// Nigdy nie nadpisuje plików bazy danych, istniejącego appsettings*.json.
-/// Migracje schematu wykonuje nowa wersja przy pierwszym uruchomieniu, na istniejącym pliku bazy.
-/// </summary>
 public static class AutoUpdater
 {
     private const string LatestReleaseUrl = "https://api.github.com/repos/Luu888/BingoOverlay/releases/latest";
@@ -26,7 +21,6 @@ public static class AutoUpdater
     public static string CurrentVersionText => CurrentVersion.ToString(3);
     private static string AppDir => AppContext.BaseDirectory;
 
-    /// <summary>Usuwa pliki poprzedniej wersji, które były zablokowane podczas aktualizacji.</summary>
     public static void CleanupOldFilesInBackground() => _ = Task.Run(async () =>
     {
         for (var attempt = 0; attempt < 5; attempt++)
@@ -41,12 +35,10 @@ public static class AutoUpdater
         }
     });
 
-    /// <summary>Zwraca true, jeśli aktualizacja została zainstalowana i bieżący proces powinien się zakończyć.</summary>
     public static async Task<bool> CheckAndUpdateAsync(string[] args, string? connectionString)
     {
         if (args.Contains(AfterUpdateArg)) return false;
-        // Aktualizujemy tylko opublikowaną wersję (single-file). Uruchomienie z Visual Studio jest pomijane.
-#pragma warning disable IL3000 // celowo: pusty Location oznacza aplikację single-file
+#pragma warning disable IL3000
         if (!string.IsNullOrEmpty(Assembly.GetEntryAssembly()?.Location)) return false;
 #pragma warning restore IL3000
 
@@ -58,7 +50,7 @@ public static class AutoUpdater
         }
         catch
         {
-            return false; // brak internetu / limit API – uruchamiamy normalnie
+            return false;
         }
 
         if (release is null || release.Draft || release.Prerelease) return false;
@@ -85,7 +77,7 @@ public static class AutoUpdater
             {
                 Application.Run(form);
                 if (form.Error is not null) throw form.Error;
-                if (!form.Completed) return false; // anulowano
+                if (!form.Completed) return false;
             }
 
             ZipFile.ExtractToDirectory(zipPath, stagingDir, overwriteFiles: true);
@@ -135,7 +127,6 @@ public static class AutoUpdater
             }
         }
 
-        // GitHub podaje skrót SHA-256 zasobu – weryfikujemy, że pobrany plik jest kompletny.
         if (asset.Digest?.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase) == true)
         {
             await using var stream = File.OpenRead(zipPath);
@@ -145,7 +136,6 @@ public static class AutoUpdater
         }
     }
 
-    /// <summary>Obsługuje zarówno płaskie archiwum, jak i archiwum z jednym folderem nadrzędnym.</summary>
     private static string FindPackageRoot(string stagingDir, string exeName)
     {
         if (File.Exists(Path.Combine(stagingDir, exeName))) return stagingDir;
@@ -156,7 +146,6 @@ public static class AutoUpdater
 
     private static void ApplyFiles(string sourceRoot, string targetRoot, string? dbPath)
     {
-        // Zapamiętujemy zmiany, żeby w razie błędu przywrócić poprzednią wersję.
         var replaced = new List<(string Target, string? Old)>();
         try
         {
@@ -170,7 +159,6 @@ public static class AutoUpdater
                 string? old = null;
                 if (File.Exists(target))
                 {
-                    // Działający .exe i załadowane biblioteki można przemianować, ale nie nadpisać.
                     old = $"{target}.{Guid.NewGuid():N}{OldFileSuffix}";
                     File.Move(target, old);
                 }
@@ -202,6 +190,8 @@ public static class AutoUpdater
         var exists = File.Exists(target);
         if (exists && name.StartsWith("appsettings", StringComparison.OrdinalIgnoreCase)
                    && name.EndsWith(".json", StringComparison.OrdinalIgnoreCase)) return true;
+        var normalized = relative.Replace('\\', '/');
+        if (exists && normalized.StartsWith("wwwroot/audio/", StringComparison.OrdinalIgnoreCase)) return true;
         return false;
     }
 
@@ -210,7 +200,7 @@ public static class AutoUpdater
         if (string.IsNullOrWhiteSpace(connectionString)) return null;
         var dataSource = new SqliteConnectionStringBuilder(connectionString).DataSource;
         if (string.IsNullOrWhiteSpace(dataSource) || dataSource == ":memory:") return null;
-        return Path.GetFullPath(dataSource); // względem katalogu roboczego, tak jak robi to SQLite
+        return Path.GetFullPath(dataSource);
     }
 
     private static void BackupDatabase(string? connectionString, string? dbPath)
@@ -218,7 +208,6 @@ public static class AutoUpdater
         if (connectionString is null || dbPath is null || !File.Exists(dbPath)) return;
         SqliteConnection.ClearAllPools();
         var backupPath = $"{dbPath}.backup-{CurrentVersionText}-{DateTime.Now:yyyyMMdd-HHmmss}.bak";
-        // API kopii SQLite uwzględnia też dane z pliku WAL, w przeciwieństwie do zwykłego File.Copy.
         using var source = new SqliteConnection(connectionString);
         using var backup = new SqliteConnection($"Data Source={backupPath};Pooling=False");
         source.Open();

@@ -60,3 +60,24 @@
             font-size: 30px;
             color: white;
         }
+
+
+.bingo {
+    position: relative;
+}
+
+.bingo-lines {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 5;
+}
+
+    .bingo-lines line {
+        stroke: var(--line-color, #ffd43b);
+        stroke-width: 12;
+        stroke-linecap: round;
+        opacity: .9;
+        filter: drop-shadow(0 0 6px rgba(0,0,0,.6)) drop-shadow(0 0 10px var(--line-color, #ffd43b));
+    }

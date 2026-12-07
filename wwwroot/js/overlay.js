@@ -115,6 +115,12 @@ connection.on(
                 app.textColor
             );
 
+        document.documentElement.style
+            .setProperty(
+                "--line-color",
+                app.lineColor
+            );
+
 
         document.documentElement.style
             .setProperty(
@@ -128,6 +134,8 @@ connection.on(
                 "--size",
                 app.tileSize + "px"
             );
+
+        requestAnimationFrame(drawBingoLines);
 
     });
 
@@ -213,6 +221,8 @@ connection.on(
 
             bingo.appendChild(element);
         });
+
+        drawBingoLines();
     });
 
 connection.start()
@@ -229,3 +239,67 @@ function escapeHtml(text) {
     div.textContent = text;
     return div.innerHTML;
 }
+
+const BINGO_LINES = (() => {
+    const lines = [];
+    for (let i = 0; i < 5; i++) {
+        lines.push([0, 1, 2, 3, 4].map(j => i * 5 + j));
+        lines.push([0, 1, 2, 3, 4].map(j => j * 5 + i));
+    }
+    lines.push([0, 1, 2, 3, 4].map(i => i * 5 + i));
+    lines.push([0, 1, 2, 3, 4].map(i => i * 5 + 4 - i));
+    return lines;
+})();
+
+function drawBingoLines() {
+    const board = document.querySelector(".bingo");
+    if (!board) {
+        return;
+    }
+
+    board.querySelector(".bingo-lines")?.remove();
+
+    const tiles = [...board.querySelectorAll(".tile")];
+    if (tiles.length !== 25) {
+        return;
+    }
+
+    const completed = BINGO_LINES.filter(line =>
+        line.every(index => tiles[index].classList.contains("done")));
+
+    if (completed.length === 0) {
+        return;
+    }
+
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.classList.add("bingo-lines");
+    svg.setAttribute("width", board.scrollWidth);
+    svg.setAttribute("height", board.scrollHeight);
+
+    const center = tile => ({
+        x: tile.offsetLeft + tile.offsetWidth / 2,
+        y: tile.offsetTop + tile.offsetHeight / 2
+    });
+
+    completed.forEach(line => {
+        const start = center(tiles[line[0]]);
+        const end = center(tiles[line[4]]);
+        const element = document.createElementNS(ns, "line");
+        element.setAttribute("x1", start.x);
+        element.setAttribute("y1", start.y);
+        element.setAttribute("x2", end.x);
+        element.setAttribute("y2", end.y);
+        svg.appendChild(element);
+    });
+
+    board.appendChild(svg);
+}
+
+new MutationObserver(drawBingoLines).observe(
+    document.querySelector(".bingo"),
+    { subtree: true, attributes: true, attributeFilter: ["class"] });
+
+window.addEventListener("resize", drawBingoLines);
+window.addEventListener("load", drawBingoLines);
+drawBingoLines();

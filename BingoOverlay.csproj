@@ -5,7 +5,6 @@
     <Nullable>enable</Nullable>
     <OutputType>WinExe</OutputType>
     <UseWindowsForms>true</UseWindowsForms>
-    <!-- Przed każdym releasem podbij wersję; tag releasu na GitHubie musi jej odpowiadać (np. v1.2.0). -->
     <Version>1.2.0</Version>
     <ApplicationIcon>wwwroot/favicon.ico</ApplicationIcon>
     <ImplicitUsings>enable</ImplicitUsings>

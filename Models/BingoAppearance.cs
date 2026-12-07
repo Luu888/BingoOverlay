@@ -14,6 +14,8 @@
 
         public string TextColor { get; set; } = "#ffffff";
 
+        public string LineColor { get; set; } = "#ffd43b";
+
         public int BorderRadius { get; set; } = 24;
 
         public int TileSize { get; set; } = 120;

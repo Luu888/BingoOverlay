@@ -45,7 +45,6 @@ builder.Services.Configure<TwitchOptions>(
 
 var app = builder.Build();
 
-// Autoaktualizacja przed startem serwera i migracjami – nowa wersja sama zmigruje istniejącą bazę.
 AutoUpdater.CleanupOldFilesInBackground();
 if (await AutoUpdater.CheckAndUpdateAsync(args, BingoConnectionString))
 {

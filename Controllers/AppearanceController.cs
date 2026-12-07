@@ -41,6 +41,7 @@ public class AppearanceController : Controller
         config.CompletedColor = model.CompletedColor;
         config.CompletedColorEnd = model.CompletedColorEnd;
         config.TextColor = model.TextColor;
+        config.LineColor = model.LineColor;
         config.BorderRadius = model.BorderRadius;
         config.TileSize = model.TileSize;
 

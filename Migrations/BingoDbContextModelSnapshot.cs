@@ -34,6 +34,10 @@ namespace BingoOverlay.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("LineColor")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("TextColor")
                         .IsRequired()
                         .HasColumnType("TEXT");
