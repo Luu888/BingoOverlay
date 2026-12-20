@@ -287,6 +287,9 @@ public class TwitchEventSubService : BackgroundService
             {
                 return TwitchUserPermission.Moderator;
             }
+
+            if (setId == TwitchUserPermission.Vip.ToFriendlyString())
+                return TwitchUserPermission.Vip;
         }
 
         return TwitchUserPermission.None;
