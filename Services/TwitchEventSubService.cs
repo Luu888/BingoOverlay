@@ -216,24 +216,29 @@ public class TwitchEventSubService : BackgroundService
 
     private async Task HandleBingoCommandAsync(string message, CancellationToken cancellationToken)
     {
-        var parts = message.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var args = message["!bingo".Length..]
+            .Split([',', ' '], StringSplitOptions.RemoveEmptyEntries);
 
-        if (parts.Length != 2)
+        if (args.Length == 0)
             return;
 
-        if (!int.TryParse(parts[1], out var tileNumber))
-            return;
+        var positions = new HashSet<int>();
 
-        if (tileNumber < 1 || tileNumber > 25)
-            return;
+        foreach (var arg in args)
+        {
+            if (!int.TryParse(arg, out var tileNumber) || tileNumber < 1 || tileNumber > 25)
+                return;
 
-        Console.WriteLine($"Aktywuję kafelek {tileNumber}");
+            positions.Add(tileNumber);
+        }
+
+        Console.WriteLine($"Aktywuję kafelki {string.Join(",", positions)}");
 
         using var scope = _scopeFactory.CreateScope();
 
         var bingoService = scope.ServiceProvider.GetRequiredService<BingoService>();
 
-        await bingoService.ToggleTileByPositionAsync(tileNumber);
+        await bingoService.ToggleTilesByPositionAsync(positions);
     }
 
     private async Task HandleBingoResetAsync(CancellationToken cancellationToken)

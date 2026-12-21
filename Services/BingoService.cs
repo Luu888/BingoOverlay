@@ -32,6 +32,36 @@ public class BingoService
         await ToggleTileAsync(tile);
     }
 
+    public async Task ToggleTilesByPositionAsync(IReadOnlyCollection<int> positions)
+    {
+        var tiles = await _db.Tiles
+            .Where(x => positions.Contains(x.Position))
+            .ToListAsync();
+
+        if (tiles.Count == 0)
+            return;
+
+        foreach (var tile in tiles)
+        {
+            tile.Completed = !tile.Completed;
+        }
+
+        await _db.SaveChangesAsync();
+
+        foreach (var tile in tiles)
+        {
+            await _hub.Clients.All.SendAsync(
+                "TileUpdated",
+                tile.Id,
+                tile.Completed);
+        }
+
+        if (await CheckBingoAsync())
+        {
+            await _hub.Clients.All.SendAsync("BingoAchieved");
+        }
+    }
+
     public async Task ResetAsync()
     {
         var tiles = await _db
