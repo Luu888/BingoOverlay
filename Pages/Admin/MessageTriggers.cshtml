@@ -1,0 +1,67 @@
+@page
+@model BingoOverlay.Pages.Admin.MessageTriggersModel
+
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Aktywatory wiadomości";
+}
+
+<link rel="stylesheet" href="~/css/admin.css" />
+
+<div class="admin-container">
+
+    <h1>🔊 Aktywatory wiadomości</h1>
+
+    <p class="text-muted">
+        Gdy ktoś na czacie napisze dokładnie podaną wiadomość, nakładka bingo odtworzy przypisany dźwięk.
+        Uprawnienia i odstęp między odtworzeniami ustawisz w zakładce Ustawienia.
+    </p>
+
+    @if (!string.IsNullOrEmpty(Model.Error))
+    {
+        <div class="alert alert-danger">@Model.Error</div>
+    }
+
+    <form method="post" asp-page-handler="Add" enctype="multipart/form-data" class="row g-2 mb-4">
+        <div class="col-md-5">
+            <input type="text" name="text" class="form-control" placeholder="Treść wiadomości, np. hauhau" maxlength="200" required />
+        </div>
+        <div class="col-md-5">
+            <input type="file" name="file" class="form-control" accept=".mp3,.wav,.ogg,.m4a,.aac,.flac,.webm,audio/*" required />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Dodaj</button>
+        </div>
+    </form>
+
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Wiadomość</th>
+                <th>Dźwięk</th>
+                <th>Podgląd</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var trigger in Model.Triggers)
+            {
+                <tr>
+                    <td>@trigger.Text</td>
+                    <td>@trigger.OriginalFileName</td>
+                    <td><audio controls preload="none" src="/audio/triggers/@trigger.FileName"></audio></td>
+                    <td>
+                        <form method="post" asp-page-handler="Delete" asp-route-id="@trigger.Id"
+                              onsubmit="return confirm('Usunąć ten aktywator?');">
+                            <button type="submit" class="btn btn-sm btn-danger">Usuń</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            @if (Model.Triggers.Count == 0)
+            {
+                <tr><td colspan="4" class="text-muted">Brak aktywatorów.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>

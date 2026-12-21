@@ -42,6 +42,15 @@ connection.on(
 
 
 connection.on(
+    "PlayMessageSound",
+    function (url) {
+        new Audio(url).play()
+            .catch(err => {
+                console.log("Audio blocked:", err);
+            });
+    });
+
+connection.on(
     "TileTextUpdated",
     function (id, text) {
 

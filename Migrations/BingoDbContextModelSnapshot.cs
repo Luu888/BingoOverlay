@@ -113,6 +113,58 @@ namespace BingoOverlay.Migrations
                     b.ToTable("CountdownSettings");
                 });
 
+            modelBuilder.Entity("BingoOverlay.Models.MessageTrigger", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OriginalFileName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MessageTriggers");
+                });
+
+            modelBuilder.Entity("BingoOverlay.Models.MessageTriggerSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("AllowBroadcaster")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("AllowModerators")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("AllowSubscribers")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("AllowVips")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CooldownSeconds")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MessageTriggerSettings");
+                });
+
             modelBuilder.Entity("BingoOverlay.Models.Settings", b =>
                 {
                     b.Property<int>("Id")

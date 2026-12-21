@@ -1,0 +1,57 @@
+@page
+@model BingoOverlay.Pages.Admin.MessageTriggerSettingsModel
+
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Ustawienia aktywatorów wiadomości";
+}
+
+<link rel="stylesheet" href="~/css/admin.css" />
+
+<div class="admin-container">
+
+    <h1>⚙️ Ustawienia aktywatorów wiadomości</h1>
+
+    @if (Model.Saved)
+    {
+        <div class="alert alert-success">Zapisano ustawienia.</div>
+    }
+
+    <form method="post" class="settings-card mt-3">
+
+        <div class="form-check form-switch mb-4">
+            <input type="checkbox" class="form-check-input" asp-for="Settings.Enabled" />
+            <label class="form-check-label fw-bold" asp-for="Settings.Enabled">
+                Aktywatory wiadomości włączone
+            </label>
+        </div>
+
+        <h5>Kto może wywoływać dźwięki</h5>
+
+        <div class="form-check">
+            <input type="checkbox" class="form-check-input" asp-for="Settings.AllowBroadcaster" />
+            <label class="form-check-label" asp-for="Settings.AllowBroadcaster">Streamer</label>
+        </div>
+        <div class="form-check">
+            <input type="checkbox" class="form-check-input" asp-for="Settings.AllowModerators" />
+            <label class="form-check-label" asp-for="Settings.AllowModerators">Moderatorzy</label>
+        </div>
+        <div class="form-check">
+            <input type="checkbox" class="form-check-input" asp-for="Settings.AllowVips" />
+            <label class="form-check-label" asp-for="Settings.AllowVips">VIP</label>
+        </div>
+        <div class="form-check mb-4">
+            <input type="checkbox" class="form-check-input" asp-for="Settings.AllowSubscribers" />
+            <label class="form-check-label" asp-for="Settings.AllowSubscribers">Subskrybenci</label>
+        </div>
+
+        <div class="mb-4" style="max-width: 280px;">
+            <label class="form-label" asp-for="Settings.CooldownSeconds">
+                Minimalny odstęp między odtworzeniami tego samego dźwięku (sekundy)
+            </label>
+            <input type="number" class="form-control" asp-for="Settings.CooldownSeconds" min="0" max="86400" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">💾 Zapisz</button>
+    </form>
+</div>

@@ -37,6 +37,7 @@ builder.Services.AddSignalR();
 
 builder.Services.AddScoped<BingoService>();
 builder.Services.AddScoped<CountdownService>();
+builder.Services.AddScoped<MessageTriggerService>();
 
 builder.Services.AddHostedService<TwitchEventSubService>();
 
@@ -100,6 +101,13 @@ using (var scope = app.Services.CreateScope())
                 BorderRadius = 22,
                 TileSize = 120
             });
+
+        await db.SaveChangesAsync();
+    }
+
+    if (!await db.MessageTriggerSettings.AnyAsync())
+    {
+        db.MessageTriggerSettings.Add(new MessageTriggerSettings());
 
         await db.SaveChangesAsync();
     }

@@ -17,6 +17,7 @@ public class TwitchEventSubService : BackgroundService
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly IHubContext<BingoHub> _hubContext;
+    private readonly Dictionary<int, DateTime> _triggerCooldowns = [];
 
     public TwitchEventSubService(
         IOptions<TwitchOptions> options,
@@ -83,6 +84,9 @@ public class TwitchEventSubService : BackgroundService
             .GetString();
 
         Console.WriteLine($"CHAT: {message}");
+
+        await HandleMessageTriggerAsync(message, badges);
+
         var hasPermission = await IsAllowedUserAsync(badges);
 
         if (!hasPermission)
@@ -143,6 +147,65 @@ public class TwitchEventSubService : BackgroundService
 
             return;
         }
+    }
+
+    private async Task HandleMessageTriggerAsync(string? message, JsonElement badges)
+    {
+        var text = message?.Trim();
+
+        if (string.IsNullOrEmpty(text))
+            return;
+
+        using var scope = _scopeFactory.CreateScope();
+
+        var db = scope.ServiceProvider.GetRequiredService<BingoDbContext>();
+
+        var settings = await db.MessageTriggerSettings.FirstOrDefaultAsync();
+
+        if (settings is not { Enabled: true })
+            return;
+
+        var allowed = false;
+
+        foreach (var badge in badges.EnumerateArray())
+        {
+            allowed |= badge.GetProperty("set_id").GetString() switch
+            {
+                "broadcaster" => settings.AllowBroadcaster,
+                "moderator" => settings.AllowModerators,
+                "vip" => settings.AllowVips,
+                "subscriber" or "founder" => settings.AllowSubscribers,
+                _ => false
+            };
+        }
+
+        if (!allowed)
+            return;
+
+        var trigger = (await db.MessageTriggers.ToListAsync())
+            .FirstOrDefault(x => x.Text.Equals(text, StringComparison.OrdinalIgnoreCase));
+
+        if (trigger == null)
+            return;
+
+        var now = DateTime.UtcNow;
+
+        lock (_triggerCooldowns)
+        {
+            if (_triggerCooldowns.TryGetValue(trigger.Id, out var last) &&
+                now < last.AddSeconds(settings.CooldownSeconds))
+            {
+                return;
+            }
+
+            _triggerCooldowns[trigger.Id] = now;
+        }
+
+        Console.WriteLine($"Aktywator wiadomości: {trigger.Text}");
+
+        await _hubContext.Clients.All.SendAsync(
+            "PlayMessageSound",
+            $"{MessageTriggerService.UrlPrefix}{trigger.FileName}");
     }
 
     private async Task HandleBingoShuffleAsync(CancellationToken cancellationToken)
