@@ -5,10 +5,14 @@
     <Nullable>enable</Nullable>
     <OutputType>WinExe</OutputType>
     <UseWindowsForms>true</UseWindowsForms>
-    <Version>1.5.0</Version>
+    <Version>1.6.0</Version>
     <ApplicationIcon>wwwroot/favicon.ico</ApplicationIcon>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>31597238-705a-4d5c-8afc-d3d5e6bcd901</UserSecretsId>
+    <!-- Aplikacja desktopowa dla jednego użytkownika: workstation GC zamiast serwerowego
+         (Server GC tworzy osobną stertę na każdy rdzeń i znacznie zwiększa zużycie RAM). -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
   </PropertyGroup>
 
   <ItemGroup>

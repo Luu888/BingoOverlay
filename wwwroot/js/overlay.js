@@ -1,7 +1,16 @@
 ﻿const connection =
     new signalR.HubConnectionBuilder()
         .withUrl("/bingoHub")
+        // Ponawiaj bez końca (np. aplikacja zrestartowana po aktualizacji),
+        // żeby nakładka w OBS wróciła sama bez ręcznego odświeżania.
+        .withAutomaticReconnect({
+            nextRetryDelayInMilliseconds: ctx =>
+                Math.min(30000, 1000 * (ctx.previousRetryCount + 1))
+        })
         .build();
+
+// Po powrocie połączenia odśwież stronę, żeby stan planszy był aktualny.
+connection.onreconnected(() => location.reload());
 function playSound(id) {
 
     const audio = document.getElementById(id);
@@ -234,13 +243,18 @@ connection.on(
         drawBingoLines();
     });
 
-connection.start()
-    .then(() => {
-        console.log("SignalR connected");
-    })
-    .catch(err => {
-        console.error(err);
-    });
+function startConnection() {
+    connection.start()
+        .then(() => {
+            console.log("SignalR connected");
+        })
+        .catch(err => {
+            console.error(err);
+            setTimeout(startConnection, 5000);
+        });
+}
+
+startConnection();
 
 
 function escapeHtml(text) {

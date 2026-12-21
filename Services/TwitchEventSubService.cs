@@ -28,6 +28,8 @@ public class TwitchEventSubService : BackgroundService
         _hubContext = hubContext;
     }
 
+    private const int MaxEventSubMessageBytes = 1024 * 1024;
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         _ = HideOverlayLoop(stoppingToken);
@@ -387,11 +389,33 @@ public class TwitchEventSubService : BackgroundService
         Console.WriteLine("Połączono z Twitch EventSub");
 
         var buffer = new byte[8192];
+        using var message = new MemoryStream();
 
         while (!stoppingToken.IsCancellationRequested)
         {
-            var result = await socket.ReceiveAsync(buffer,stoppingToken);
-            var json = Encoding.UTF8.GetString(buffer, 0, result.Count);
+            message.SetLength(0);
+
+            WebSocketReceiveResult result;
+
+            do
+            {
+                result = await socket.ReceiveAsync(buffer, stoppingToken);
+
+                if (result.MessageType == WebSocketMessageType.Close)
+                {
+                    Console.WriteLine("Twitch EventSub zamknął połączenie");
+
+                    return;
+                }
+
+                if (message.Length + result.Count > MaxEventSubMessageBytes)
+                    throw new InvalidOperationException("Wiadomość EventSub jest zbyt duża.");
+
+                message.Write(buffer, 0, result.Count);
+            }
+            while (!result.EndOfMessage);
+
+            var json = Encoding.UTF8.GetString(message.GetBuffer(), 0, (int)message.Length);
 
             Console.WriteLine(json);
 
@@ -451,49 +475,70 @@ public class TwitchEventSubService : BackgroundService
     {
         while (!token.IsCancellationRequested)
         {
-            using var scope = _scopeFactory.CreateScope();
-
-            var db = scope.ServiceProvider
-                .GetRequiredService<BingoDbContext>();
-
-            var settings = await db.Settings.FirstAsync();
-
-
-            if (!settings.HideOverlayAfterTime)
+            try
             {
-                if (!settings.IsOverlayVisible)
-                {
-                    settings.IsOverlayVisible = true;
-
-                    await db.SaveChangesAsync();
-
-                    await SetOverlayVisibilityAsync(true);
-                }
+                await HideOverlayTickAsync();
             }
-            else
+            catch (OperationCanceledException) when (token.IsCancellationRequested)
             {
-                var hideTime =
-                    settings.LastOverlayActivity
-                    .AddSeconds(settings.HideOverlaySeconds);
-
-
-                if (DateTime.UtcNow > hideTime &&
-                    settings.IsOverlayVisible)
-                {
-                    settings.IsOverlayVisible = false;
-
-                    await db.SaveChangesAsync();
-
-                    await SetOverlayVisibilityAsync(false);
-
-                    Console.WriteLine("Overlay ukryty");
-                }
+                return;
+            }
+            catch (Exception ex)
+            {
+                // Pojedynczy błąd (np. zablokowana baza) nie może zatrzymać pętli na stałe.
+                Console.WriteLine($"HideOverlayLoop error: {ex.Message}");
             }
 
+            try
+            {
+                await Task.Delay(
+                    TimeSpan.FromSeconds(5),
+                    token);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+        }
+    }
 
-            await Task.Delay(
-                TimeSpan.FromSeconds(5),
-                token);
+    private async Task HideOverlayTickAsync()
+    {
+        using var scope = _scopeFactory.CreateScope();
+
+        var db = scope.ServiceProvider
+            .GetRequiredService<BingoDbContext>();
+
+        var settings = await db.Settings.FirstAsync();
+
+        if (!settings.HideOverlayAfterTime)
+        {
+            if (!settings.IsOverlayVisible)
+            {
+                settings.IsOverlayVisible = true;
+
+                await db.SaveChangesAsync();
+
+                await SetOverlayVisibilityAsync(true);
+            }
+        }
+        else
+        {
+            var hideTime =
+                settings.LastOverlayActivity
+                .AddSeconds(settings.HideOverlaySeconds);
+
+            if (DateTime.UtcNow > hideTime &&
+                settings.IsOverlayVisible)
+            {
+                settings.IsOverlayVisible = false;
+
+                await db.SaveChangesAsync();
+
+                await SetOverlayVisibilityAsync(false);
+
+                Console.WriteLine("Overlay ukryty");
+            }
         }
     }
 
