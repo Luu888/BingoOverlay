@@ -13,19 +13,16 @@ namespace BingoOverlay.Services;
 
 public class TwitchEventSubService : BackgroundService
 {
-    private readonly TwitchOptions _options;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly IHubContext<BingoHub> _hubContext;
     private readonly Dictionary<int, DateTime> _triggerCooldowns = [];
 
     public TwitchEventSubService(
-        IOptions<TwitchOptions> options,
         IHttpClientFactory httpClientFactory,
         IServiceScopeFactory scopeFactory,
         IHubContext<BingoHub> hubContext)
     {
-        _options = options.Value;
         _httpClientFactory = httpClientFactory;
         _scopeFactory = scopeFactory;
         _hubContext = hubContext;
@@ -235,7 +232,9 @@ public class TwitchEventSubService : BackgroundService
 
         client.DefaultRequestHeaders.Add("Authorization",$"Bearer {auth.AccessToken}");
 
-        client.DefaultRequestHeaders.Add("Client-Id", _options.ClientId);
+        var credentials = await GetCredentialsAsync();
+
+        client.DefaultRequestHeaders.Add("Client-Id", credentials.ClientId);
 
         var body = new
         {
@@ -361,6 +360,15 @@ public class TwitchEventSubService : BackgroundService
         }
 
         return TwitchUserPermission.None;
+    }
+
+    private async Task<TwitchCredentials> GetCredentialsAsync()
+    {
+        using var scope = _scopeFactory.CreateScope();
+
+        return await scope.ServiceProvider
+            .GetRequiredService<TwitchCredentialsService>()
+            .GetAsync();
     }
 
     private async Task<bool> IsTwitchAuthorizedAsync()
@@ -519,6 +527,8 @@ public class TwitchEventSubService : BackgroundService
 
         Console.WriteLine("Token Twitch wygasł - odświeżam");
 
+        var credentials = await GetCredentialsAsync();
+
         var client = _httpClientFactory.CreateClient();
 
         var response = await client.PostAsync(
@@ -526,8 +536,8 @@ public class TwitchEventSubService : BackgroundService
             new FormUrlEncodedContent(
                 new Dictionary<string, string>
                 {
-                    ["client_id"] = _options.ClientId,
-                    ["client_secret"] = _options.ClientSecret,
+                    ["client_id"] = credentials.ClientId,
+                    ["client_secret"] = credentials.ClientSecret,
                     ["grant_type"] = "refresh_token",
                     ["refresh_token"] = auth.RefreshToken
                 }));

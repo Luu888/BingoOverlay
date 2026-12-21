@@ -16,6 +16,7 @@ public class BingoDbContext : DbContext
     public DbSet<BingoAppearance> BingoAppearance { get; set; }
     public DbSet<Settings> Settings { get; set; }
     public DbSet<CountdownSettings> CountdownSettings { get; set; }
+    public DbSet<TwitchCredentials> TwitchCredentials { get; set; }
     public DbSet<MessageTrigger> MessageTriggers { get; set; }
     public DbSet<MessageTriggerSettings> MessageTriggerSettings { get; set; }
 }

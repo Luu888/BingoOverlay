@@ -1,6 +1,7 @@
 ﻿using System.Text.Json;
 using BingoOverlay.Data;
 using BingoOverlay.Models;
+using BingoOverlay.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,24 +13,31 @@ public class TwitchController : Controller
     private readonly IConfiguration _configuration;
     private readonly BingoDbContext _db;
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly TwitchCredentialsService _credentialsService;
 
 
     public TwitchController(
         IConfiguration configuration,
         BingoDbContext db,
-        IHttpClientFactory httpClientFactory)
+        IHttpClientFactory httpClientFactory,
+        TwitchCredentialsService credentialsService)
     {
         _configuration = configuration;
         _db = db;
         _httpClientFactory = httpClientFactory;
+        _credentialsService = credentialsService;
     }
 
 
 
     [HttpGet("connect")]
-    public IActionResult Connect()
+    public async Task<IActionResult> Connect()
     {
-        var clientId = _configuration["Twitch:ClientId"];
+        var credentials = await _credentialsService.GetAsync();
+        var clientId = credentials.ClientId;
+
+        if (!TwitchCredentialsService.IsConfigured(credentials))
+            return Redirect("/Admin/Twitch");
 
         var redirectUri = _configuration["Twitch:RedirectUri"];
 
@@ -51,13 +59,14 @@ public class TwitchController : Controller
             return BadRequest("Brak code");
 
         var client = _httpClientFactory.CreateClient();
-        var clientId = _configuration["Twitch:ClientId"];
-        var clientSecret = _configuration["Twitch:ClientSecret"];
+        var credentials = await _credentialsService.GetAsync();
+        var clientId = credentials.ClientId;
+        var clientSecret = credentials.ClientSecret;
         var redirectUri = _configuration["Twitch:RedirectUri"];
 
         if (string.IsNullOrWhiteSpace(clientId) || string.IsNullOrWhiteSpace(clientSecret) || string.IsNullOrWhiteSpace(redirectUri))
         {
-            return BadRequest("Brak konfiguracji Twitch w appsettings.json");
+            return BadRequest("Brak Client ID / Client Secret Twitch. Uzupełnij je w ustawieniach Twitch.");
         }
 
         var tokenRequest =

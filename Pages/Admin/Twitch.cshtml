@@ -1,8 +1,41 @@
-﻿@page
+@page
 @model BingoOverlay.Pages.Admin.TwitchModel
+
 @{
+    Layout = "_Layout";
+    ViewData["Title"] = "Ustawienia Twitch";
 }
 
-<a href="/twitch/connect">
-    Połącz Twitch
-</a>
+<link rel="stylesheet" href="~/css/admin.css" />
+
+<div class="admin-container">
+
+    <h1>⚙️ Ustawienia Twitch</h1>
+
+    @if (Model.Saved)
+    {
+        <div class="alert alert-success">Zapisano ustawienia.</div>
+    }
+
+    <p class="text-white">
+        Dane aplikacji z <a href="https://dev.twitch.tv/console/apps" target="_blank">dev.twitch.tv</a>.
+        Redirect URI aplikacji Twitch musi mieć wartość <code>http://localhost:8888/twitch/callback</code>.
+    </p>
+
+    <form method="post" class="settings-card mt-3" style="max-width: 520px;">
+
+        <div class="mb-3">
+            <label class="form-label" for="clientId">Client ID</label>
+            <input type="text" class="form-control" id="clientId" name="clientId" value="@Model.ClientId" autocomplete="off" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="clientSecret">Client Secret</label>
+            <input type="password" class="form-control" id="clientSecret" name="clientSecret" autocomplete="new-password"
+                   placeholder="@(Model.HasSecret ? "•••••••• (zapisany, zostaw puste aby nie zmieniać)" : "Wpisz Client Secret")" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">💾 Zapisz</button>
+        <a class="btn btn-dark" href="/twitch/connect">Połącz Twitch</a>
+    </form>
+</div>

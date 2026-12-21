@@ -38,11 +38,10 @@ builder.Services.AddSignalR();
 builder.Services.AddScoped<BingoService>();
 builder.Services.AddScoped<CountdownService>();
 builder.Services.AddScoped<MessageTriggerService>();
+builder.Services.AddScoped<TwitchCredentialsService>();
 
 builder.Services.AddHostedService<TwitchEventSubService>();
 
-builder.Services.Configure<TwitchOptions>(
-    builder.Configuration.GetSection("Twitch"));
 
 var app = builder.Build();
 
@@ -104,6 +103,10 @@ using (var scope = app.Services.CreateScope())
 
         await db.SaveChangesAsync();
     }
+
+    await scope.ServiceProvider
+        .GetRequiredService<TwitchCredentialsService>()
+        .ImportFromConfigurationAsync(app.Configuration);
 
     if (!await db.MessageTriggerSettings.AnyAsync())
     {

@@ -223,6 +223,25 @@ namespace BingoOverlay.Migrations
 
                     b.ToTable("TwitchAuth");
                 });
+
+            modelBuilder.Entity("BingoOverlay.Models.TwitchCredentials", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ClientId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ClientSecret")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TwitchCredentials");
+                });
 #pragma warning restore 612, 618
         }
     }
