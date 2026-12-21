@@ -1,0 +1,32 @@
+@page
+@model LotteryModel
+
+@{
+    Layout = "_OverlayLayout";
+}
+
+<div class="lottery-stage" id="lotteryStage" data-status="idle">
+
+    <div class="ticket-shell" id="openTicket" hidden>
+        <div class="ticket ticket-open">
+            <div class="ticket-main">
+                <div class="ticket-name" id="lotteryName"></div>
+                <div class="ticket-command" id="lotteryCommand"></div>
+            </div>
+            <div class="ticket-stub">
+                <div class="stub-value" id="lotteryTime"></div>
+                <div class="stub-note" id="lotteryEntries"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="winners" id="lotteryWinners"></div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@latest/dist/browser/signalr.min.js"></script>
+
+<script>
+    window.initialLottery = @Html.Raw(Model.StateJson);
+</script>
+<script src="~/js/lottery.js" asp-append-version="true"></script>

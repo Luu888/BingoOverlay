@@ -106,6 +106,9 @@ http://localhost:8888/Overlay
 Odliczanie:
 http://localhost:8888/Countdown
 
+Losowanie:
+http://localhost:8888/Lottery
+
 4. Ustaw rozmiar (dla bingo):
 
 Szerokość: 700
@@ -138,6 +141,14 @@ Aktywatory wiadomości
 - Ustawienia - włączanie aktywatorów, dozwolone role
   (subskrybent, VIP, moderator, streamer) i cooldown w sekundach
 
+Losowanie
+- Nakładka OBS - adres http://localhost:8888/Lottery (przezroczysta,
+  pokazuje się tylko podczas losowania i przez 30 sekund po nim)
+- Panel admina, zakładka Tworzenie - start, losowanie od razu, anulowanie,
+  lista losowań i formularz (nazwa, komenda zapisu, mnożnik szans suba,
+  liczba zwycięzców, timer w sekundach)
+- Panel admina, zakładka Wyniki - historia losowań ze zwycięzcami i szansami
+
 
 Komendy Twitch
 
@@ -163,6 +174,31 @@ Układa kafelki losowo.
 !bingostatus
 
 Pokazuje nakładkę, jeśli została ukryta po czasie bez aktywności.
+
+
+!ticket (komenda ustawiana w panelu dla każdego losowania)
+
+Zapisuje widza do trwającego losowania. Jeden zapis na osobę.
+Streamer nie bierze udziału w losowaniu.
+
+
+!loteria start
+
+Uruchamia domyślne losowanie. Tylko streamer.
+
+
+!loteria start <nazwa>
+
+Uruchamia losowanie o podanej nazwie. Tylko streamer.
+
+
+!loteria losuj
+
+Kończy trwające losowanie od razu, bez względu na timer. Tylko streamer.
+
+Losowanie kończy się też po upływie timera (jeśli jest ustawiony).
+Zwycięzcy są różnymi osobami. Subskrybenci mają większą szansę (domyślnie x5).
+Wynik pojawia się na czacie i na nakładce.
 
 
 Uprawnienia

@@ -39,8 +39,15 @@ builder.Services.AddScoped<BingoService>();
 builder.Services.AddScoped<CountdownService>();
 builder.Services.AddScoped<MessageTriggerService>();
 builder.Services.AddScoped<TwitchCredentialsService>();
+builder.Services.AddScoped<LotteryService>();
+builder.Services.AddSingleton<LotteryRuntime>();
+builder.Services.AddSingleton<TwitchAuthService>();
+builder.Services.AddSingleton<IChatSender, TwitchChatSender>();
+builder.Services.AddSingleton<ILotteryBroadcaster, HubLotteryBroadcaster>();
+builder.Services.AddSingleton(TimeProvider.System);
 
 builder.Services.AddHostedService<TwitchEventSubService>();
+builder.Services.AddHostedService<LotteryTimerService>();
 
 
 var app = builder.Build();
@@ -107,6 +114,22 @@ using (var scope = app.Services.CreateScope())
     await scope.ServiceProvider
         .GetRequiredService<TwitchCredentialsService>()
         .ImportFromConfigurationAsync(app.Configuration);
+
+    if (!await db.Lotteries.AnyAsync())
+    {
+        db.Lotteries.Add(
+            new Lottery
+            {
+                Name = "Losowanie",
+                Command = "!ticket",
+                SubscriberMultiplier = 5,
+                WinnerCount = 1,
+                TimerSeconds = 0,
+                IsDefault = true
+            });
+
+        await db.SaveChangesAsync();
+    }
 
     if (!await db.MessageTriggerSettings.AnyAsync())
     {

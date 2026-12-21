@@ -11,6 +11,7 @@ Widget Bingo 5x5 dla streamerów Twitch, przeznaczony do wyświetlania w OBS. Op
 - 👁️ Opcjonalne ukrywanie bingo po czasie bez aktywności
 - ⏱️ Nakładka z odliczaniem (czas, kolor cyfr, tło lub przezroczystość)
 - 🔊 Aktywatory wiadomości: fraza na czacie odtwarza wybrany plik MP3 na nakładce (z cooldownem i wyborem ról)
+- 🎟️ Losowanie: widzowie zapisują się komendą (domyślnie `!ticket`), suby mają większą szansę, zwycięzców losuje timer lub `!loteria losuj`, a wynik trafia na czat i na nakładkę
 - 💬 Integracja z czatem Twitch (EventSub) i konfiguracja danych Twitch z poziomu panelu
 - 🖥️ Ikona w zasobniku systemowym (tray) z szybkim dostępem do panelu i adresu nakładki
 - 🔄 Automatyczne aktualizacje z GitHub Releases
@@ -97,6 +98,7 @@ Połączenie służy do odbierania wiadomości z czatu, czyli komend bingo i akt
 |---|---|---|
 | Bingo | `http://localhost:8888/Overlay` | 700 x 700 |
 | Odliczanie | `http://localhost:8888/Countdown` | dowolny (dopasuj do układu) |
+| Losowanie | `http://localhost:8888/Lottery` | np. 800 x 500 (przezroczyste tło, treść pojawia się tylko podczas losowania) |
 
 Rozmiar źródła można później zmieniać w OBS, a plansza bingo skaluje się automatycznie. Aktywatory wiadomości odtwarzają dźwięk przez nakładkę bingo, więc źródło musi być aktywne w OBS.
 
@@ -109,6 +111,7 @@ Menu na górze strony udostępnia:
 | **Bingo → Panel admina** (`/Admin`) | Edycja tekstu i oznaczanie kafelków, uprawnienia moderatorów i VIP-ów oraz ukrywanie nakładki po czasie bez aktywności |
 | **Bingo → Dostosowanie wyglądu** | Kolory, zaokrąglenia, rozmiar kafelków i kolor linii |
 | **Odliczanie → Panel admina** | Ustawienie czasu (w minutach), start, pauza i reset oraz wygląd odliczania |
+| **Losowanie → Panel admina** (`/Admin/Lottery`) | Zakładka **Tworzenie**: start, losowanie od razu i anulowanie oraz lista i formularz losowań (nazwa, komenda zapisu, mnożnik szans suba, liczba zwycięzców, timer). Zakładka **Wyniki**: historia losowań ze zwycięzcami i ich szansami |
 | **Aktywatory wiadomości → Aktywatory** | Dodawanie fraz z plikami MP3 odtwarzanymi po ich wpisaniu na czacie |
 | **Aktywatory wiadomości → Ustawienia** | Włączanie aktywatorów, dozwolone role (subskrybent, VIP, moderator, streamer) i cooldown |
 | **⚙️** (`/Admin/Twitch`) | Client ID i Client Secret aplikacji Twitch oraz połączenie z kontem |
@@ -148,6 +151,23 @@ Uprawnienia są sprawdzane na podstawie odznak użytkownika Twitch wysyłająceg
 | Streamer | ✅ | ✅ | ✅ |
 
 Aktywatory wiadomości mają osobne uprawnienia (w tym subskrybenci), ustawiane w **Aktywatory wiadomości → Ustawienia**.
+
+## 🎟️ Losowanie
+
+Streamer tworzy losowania w **Losowanie → Panel admina → Tworzenie**. Zawsze jedno z nich jest domyślne.
+
+| Komenda | Opis | Kto może użyć |
+|---|---|---|
+| `!ticket` (komendę każdego losowania ustawiasz w panelu) | Zapisuje widza do trwającego losowania, jeden zapis na osobę | Widzowie (streamer nie bierze udziału) |
+| `!loteria start` | Uruchamia domyślne losowanie | Streamer |
+| `!loteria start <nazwa>` | Uruchamia losowanie o podanej nazwie | Streamer |
+| `!loteria losuj` | Kończy trwające losowanie od razu, bez względu na timer | Streamer |
+
+- Losowanie kończy się po upływie timera (jeśli ustawiono) albo po `!loteria losuj` lub przycisku **Losuj teraz** w panelu.
+- Zwycięzcy są różnymi osobami, domyślnie wygrywa jedna. Liczbę zwycięzców ustawiasz w losowaniu.
+- Subskrybenci mają większą wagę (domyślnie x5). Szansa na wygraną to waga widza podzielona przez sumę wag wszystkich zapisanych.
+- Wynik pisze na czacie konto streamera: kto wygrał i jaką miał szansę. Nakładka `/Lottery` pokazuje zwycięzców przez 30 sekund.
+- Trwające losowanie jest zapisane w bazie, więc przeżywa restart aplikacji.
 
 ## 📄 License
 

@@ -16,13 +16,16 @@ public class TwitchEventSubService : BackgroundService
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly IHubContext<BingoHub> _hubContext;
+    private readonly TwitchAuthService _authService;
     private readonly Dictionary<int, DateTime> _triggerCooldowns = [];
 
     public TwitchEventSubService(
         IHttpClientFactory httpClientFactory,
         IServiceScopeFactory scopeFactory,
-        IHubContext<BingoHub> hubContext)
+        IHubContext<BingoHub> hubContext,
+        TwitchAuthService authService)
     {
+        _authService = authService;
         _httpClientFactory = httpClientFactory;
         _scopeFactory = scopeFactory;
         _hubContext = hubContext;
@@ -86,6 +89,8 @@ public class TwitchEventSubService : BackgroundService
 
         await HandleMessageTriggerAsync(message, badges);
 
+        await HandleLotteryAsync(message, eventData, badges, permission);
+
         var hasPermission = await IsAllowedUserAsync(badges);
 
         if (!hasPermission)
@@ -145,6 +150,48 @@ public class TwitchEventSubService : BackgroundService
             await HandleBingoCommandAsync(message, cancellationToken);
 
             return;
+        }
+    }
+
+    private async Task HandleLotteryAsync(
+        string? message,
+        JsonElement eventData,
+        JsonElement badges,
+        TwitchUserPermission permission)
+    {
+        if (message == null || !message.TrimStart().StartsWith('!'))
+            return;
+
+        try
+        {
+            var isSubscriber = false;
+
+            foreach (var badge in badges.EnumerateArray())
+            {
+                var setId = badge.GetProperty("set_id").GetString();
+
+                if (setId is "subscriber" or "founder")
+                    isSubscriber = true;
+            }
+
+            var chatterId = eventData.GetProperty("chatter_user_id").GetString() ?? string.Empty;
+            var chatterName = eventData.GetProperty("chatter_user_name").GetString() ?? chatterId;
+
+            using var scope = _scopeFactory.CreateScope();
+
+            await LotteryChatRouter.HandleAsync(
+                message,
+                chatterId,
+                chatterName,
+                permission == TwitchUserPermission.Broadcaster,
+                isSubscriber,
+                scope.ServiceProvider.GetRequiredService<LotteryRuntime>(),
+                scope.ServiceProvider.GetRequiredService<LotteryService>(),
+                scope.ServiceProvider.GetRequiredService<IChatSender>());
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Lottery chat error: {ex.Message}");
         }
     }
 
@@ -364,14 +411,7 @@ public class TwitchEventSubService : BackgroundService
         return TwitchUserPermission.None;
     }
 
-    private async Task<TwitchCredentials> GetCredentialsAsync()
-    {
-        using var scope = _scopeFactory.CreateScope();
-
-        return await scope.ServiceProvider
-            .GetRequiredService<TwitchCredentialsService>()
-            .GetAsync();
-    }
+    private Task<TwitchCredentials> GetCredentialsAsync() => _authService.GetCredentialsAsync();
 
     private async Task<bool> IsTwitchAuthorizedAsync()
     {
@@ -553,67 +593,6 @@ public class TwitchEventSubService : BackgroundService
             });
     }
 
-    private async Task<TwitchAuth?> GetValidTwitchAuthAsync()
-    {
-        using var scope = _scopeFactory.CreateScope();
 
-        var db = scope.ServiceProvider
-            .GetRequiredService<BingoDbContext>();
-
-        var auth = await db.TwitchAuth.FirstOrDefaultAsync();
-
-        if (auth == null)
-            return null;
-
-        if (auth.ExpiresAt > DateTime.UtcNow.AddMinutes(5))
-        {
-            return auth;
-        }
-
-        Console.WriteLine("Token Twitch wygasł - odświeżam");
-
-        var credentials = await GetCredentialsAsync();
-
-        var client = _httpClientFactory.CreateClient();
-
-        var response = await client.PostAsync(
-            "https://id.twitch.tv/oauth2/token",
-            new FormUrlEncodedContent(
-                new Dictionary<string, string>
-                {
-                    ["client_id"] = credentials.ClientId,
-                    ["client_secret"] = credentials.ClientSecret,
-                    ["grant_type"] = "refresh_token",
-                    ["refresh_token"] = auth.RefreshToken
-                }));
-
-
-        if (!response.IsSuccessStatusCode)
-        {
-            Console.WriteLine("Nie udało się odświeżyć tokena Twitch");
-
-            return null;
-        }
-
-        var json = await response.Content.ReadAsStringAsync();
-        var token = JsonSerializer.Deserialize<TwitchTokenResponse>(json);
-
-        if (token == null)
-            return null;
-
-        auth.AccessToken = token.AccessToken;
-
-        if (!string.IsNullOrEmpty(token.RefreshToken))
-        {
-            auth.RefreshToken = token.RefreshToken;
-        }
-
-        auth.ExpiresAt = DateTime.UtcNow.AddSeconds(token.ExpiresIn);
-
-        await db.SaveChangesAsync();
-
-        Console.WriteLine("Token Twitch odświeżony");
-
-        return auth;
-    }
+    private Task<TwitchAuth?> GetValidTwitchAuthAsync() => _authService.GetValidAuthAsync();
 }

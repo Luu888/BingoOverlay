@@ -1,0 +1,80 @@
+.lottery-admin {
+    max-width: 1000px;
+    margin: 0 auto;
+    text-align: left;
+}
+
+.lottery-admin h1 {
+    text-align: center;
+}
+
+.lottery-tabs {
+    border-bottom-color: rgba(255, 143, 216, .35);
+    margin-bottom: 20px;
+}
+
+.lottery-tabs .nav-link {
+    color: #d9c8e6;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+}
+
+.lottery-tabs .nav-link:hover {
+    color: #fff;
+}
+
+.lottery-tabs .nav-link.active {
+    color: #ff8fd8;
+    background: transparent;
+    border-bottom-color: #ff8fd8;
+    font-weight: 700;
+}
+
+.lottery-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    border-radius: 15px;
+    background: rgba(30, 30, 30, .9);
+    border-left: 6px solid #6c757d;
+}
+
+.lottery-status[data-status="open"] {
+    border-left-color: #ff8fd8;
+}
+
+.lottery-status[data-status="finished"] {
+    border-left-color: #32d583;
+}
+
+.lottery-status .status-text {
+    font-size: 18px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.lottery-table th,
+.lottery-table td {
+    vertical-align: middle;
+}
+
+.lottery-table .row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: flex-end;
+}
+
+.lottery-form {
+    position: static;
+    margin-top: 24px;
+}
+
+.lottery-form .form-label {
+    font-weight: 600;
+}

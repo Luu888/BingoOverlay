@@ -1,0 +1,162 @@
+.lottery-stage {
+    --stub: 168px;
+    --ink: #18121f;
+    --notch: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    width: 100%;
+    max-width: 760px;
+    padding: 16px;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: var(--ink);
+}
+
+.lottery-stage[data-status="idle"] {
+    display: none;
+}
+
+.ticket-shell {
+    width: 100%;
+    filter: drop-shadow(0 0 14px rgba(255, 105, 210, .65));
+}
+
+.ticket-shell.is-win {
+    filter: drop-shadow(0 0 14px rgba(50, 213, 131, .6));
+}
+
+.ticket-shell[hidden] {
+    display: none;
+}
+
+.ticket {
+    display: grid;
+    grid-template-columns: 1fr var(--stub);
+    min-height: 132px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #ff8fd8, #c99cff);
+    -webkit-mask:
+        radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, transparent 97%, #000) top / 100% 51% no-repeat,
+        radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
+    mask:
+        radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, transparent 97%, #000) top / 100% 51% no-repeat,
+        radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
+}
+
+.ticket-win {
+    background: linear-gradient(135deg, #7dffb2, #32d583);
+}
+
+.ticket-main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 18px 26px;
+}
+
+.ticket-name {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.15;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ticket-command {
+    font-size: 54px;
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ticket-winner {
+    font-size: 44px;
+    font-weight: 900;
+    line-height: 1.1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ticket-stub {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 12px 10px;
+    border-left: 3px dashed rgba(24, 18, 31, .38);
+    background: rgba(255, 243, 251, .55);
+    font-variant-numeric: tabular-nums;
+}
+
+.stub-value {
+    font-size: 40px;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.stub-note {
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.winners {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+}
+
+.winners:empty {
+    display: none;
+}
+
+.winners .ticket-shell {
+    animation: ticket-in .55s cubic-bezier(.2, .9, .3, 1.2) both;
+    animation-delay: calc(var(--i, 0) * 140ms);
+}
+
+.winners.is-dense .ticket {
+    min-height: 76px;
+}
+
+.winners.is-dense .ticket-main {
+    padding: 10px 22px;
+}
+
+.winners.is-dense .ticket-winner {
+    font-size: 30px;
+}
+
+.winners.is-dense .stub-value {
+    font-size: 28px;
+}
+
+@keyframes ticket-in {
+    from {
+        opacity: 0;
+        transform: translateY(-28px) rotate(-2.5deg);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .winners .ticket-shell {
+        animation: none;
+    }
+}
