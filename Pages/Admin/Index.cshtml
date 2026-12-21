@@ -26,6 +26,7 @@
                         <input class="tile-text" data-id="@tile.Id" value="@tile.Text" />
 
                         <button class="tile @(tile.Completed ? "done" : "")" data-id="@tile.Id">
+                            <span class="tile-number">@tile.Position</span>
                             <span class="tile-label">
                                 @tile.Text
                             </span>

@@ -12,7 +12,7 @@
 
     <h1>🔊 Aktywatory wiadomości</h1>
 
-    <p class="text-muted">
+    <p class="text-white">
         Gdy ktoś na czacie napisze dokładnie podaną wiadomość, nakładka bingo odtworzy przypisany dźwięk.
         Uprawnienia i odstęp między odtworzeniami ustawisz w zakładce Ustawienia.
     </p>
@@ -34,7 +34,7 @@
         </div>
     </form>
 
-    <table class="table align-middle">
+    <table class="table table-dark align-middle">
         <thead>
             <tr>
                 <th>Wiadomość</th>
@@ -60,7 +60,7 @@
             }
             @if (Model.Triggers.Count == 0)
             {
-                <tr><td colspan="4" class="text-muted">Brak aktywatorów.</td></tr>
+                <tr><td colspan="4" class="text-white">Brak aktywatorów.</td></tr>
             }
         </tbody>
     </table>
