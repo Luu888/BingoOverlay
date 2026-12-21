@@ -1,191 +1,153 @@
 # 🎯 BingoOverlay
 
-Widget Bingo 5x5 dla streamerów Twitch, przeznaczony do wyświetlania w OBS.
-
-Aplikacja pozwala prowadzić interaktywne bingo podczas transmisji:
-- plansza 5x5 widoczna jako overlay w OBS,
-- możliwość oznaczania wykonanych pól,
-- aktualizacja planszy w czasie rzeczywistym,
-- obsługa SignalR,
-- lokalna baza SQLite.
+Widget Bingo 5x5 dla streamerów Twitch, przeznaczony do wyświetlania w OBS. Oprócz bingo zawiera także nakładkę z odliczaniem oraz aktywatory wiadomości (dźwięki odtwarzane po wpisaniu frazy na czacie).
 
 ## ✨ Funkcje
 
-✅ Plansza Bingo 5x5  
-✅ Overlay kompatybilny z OBS Studio  
-✅ Aktualizacja pól bez odświeżania strony  
-✅ Zapisywanie stanu planszy  
-✅ Możliwość personalizacji wyglądu  
-✅ Aplikacja webowa ASP.NET Core .NET 10 
+- 🎯 Plansza Bingo 5x5 jako nakładka OBS, aktualizowana na żywo (SignalR) bez odświeżania strony
+- ✅ Oznaczanie pól z panelu admina lub komendą z czatu, także kilku pól naraz
+- 🎲 Losowe układanie kafelków i reset planszy komendami z czatu
+- 🎨 Personalizacja wyglądu: kolory kafelków, ukończonych pól, tekstu i linii, zaokrąglenia, rozmiar
+- 👁️ Opcjonalne ukrywanie bingo po czasie bez aktywności
+- ⏱️ Nakładka z odliczaniem (czas, kolor cyfr, tło lub przezroczystość)
+- 🔊 Aktywatory wiadomości: fraza na czacie odtwarza wybrany plik MP3 na nakładce (z cooldownem i wyborem ról)
+- 💬 Integracja z czatem Twitch (EventSub) i konfiguracja danych Twitch z poziomu panelu
+- 🖥️ Ikona w zasobniku systemowym (tray) z szybkim dostępem do panelu i adresu nakładki
+- 🔄 Automatyczne aktualizacje z GitHub Releases
+- 💾 Lokalna baza SQLite, w której zapisywane są plansza, wygląd i ustawienia
 
 ## 🛠 Technologie
 
 - ASP.NET Core .NET 10
 - Razor Pages
-- Entity Framework Core
-- SQLite
+- Entity Framework Core + SQLite
 - SignalR
 - HTML / CSS / JavaScript
 
-## 🚀 Uruchomienie projektu
+## 📦 Instalacja (dla streamera)
 
-### Wymagania
+1. Pobierz najnowsze archiwum `.zip` z [Releases](https://github.com/Luu888/BingoOverlay/releases).
+2. Rozpakuj je w dowolne miejsce na komputerze.
+3. Uruchom `BingoOverlay.exe`. Aplikacja działa w tle, a jej ikona pojawi się w zasobniku systemowym.
+4. Otwórz panel w przeglądarce: <http://localhost:8888>
+
+Aplikacja musi być uruchomiona przez cały czas transmisji. Kolejne wersje pobierają się i instalują automatycznie, a baza danych z ustawieniami jest zachowywana.
+
+Ikona w zasobniku (prawy przycisk myszy) pozwala otworzyć panel admina, otworzyć nakładkę, skopiować adres nakładki dla OBS, przejść do strony wydań i zamknąć aplikację.
+
+## 🧑‍💻 Uruchomienie ze źródeł (dla programistów)
+
+Wymagania:
 
 - .NET 10 SDK
-- Visual Studio 2026 lub nowsze
-
-### Start aplikacji
-
-1. Sklonuj repozytorium:
+- Visual Studio 2026 lub nowsze (opcjonalnie)
 
 ```bash
-git clone https://github.com/twoj-login/BingoOverlay.git
-```
-
-2. Przejdź do katalogu projektu:
-   
-```bash
+git clone https://github.com/Luu888/BingoOverlay.git
 cd BingoOverlay
-```
-
-3. Uruchom aplikację:
-   
-```bash
 dotnet run
 ```
-Aplikacja będzie dostępna pod adresem:
 
-```bash
-http://localhost:8888
-```
+Aplikacja będzie dostępna pod adresem `http://localhost:8888`. Migracje bazy są stosowane przy starcie.
 
 ## 🔐 Konfiguracja Twitch
 
-Aby korzystać z integracji z Twitch, należy utworzyć własną aplikację developerską i uzupełnić dane uwierzytelniające.
+Aby korzystać z integracji z Twitch, utwórz własną aplikację developerską i wpisz jej dane w panelu aplikacji.
 
 ### 1. Utworzenie aplikacji Twitch Developer
 
-1. Wejdź na stronę:
+1. Wejdź na [https://dev.twitch.tv/console/apps](https://dev.twitch.tv/console/apps) i zaloguj się kontem Twitch.
+2. Kliknij **Register Your Application**.
+3. Uzupełnij formularz:
 
-[https://dev.twitch.tv/console/apps](https://dev.twitch.tv/console/apps)
-
-2. Zaloguj się kontem Twitch.
-
-3. Kliknij:
-```bash
-Register Your Application
 ```
-4. Uzupełnij formularz:
-   
-```bash
 Name: BingoOverlay
 OAuth Redirect URLs: http://localhost:8888/twitch/callback
 Category: Application Integration
 ```
-5. Kliknij Create
-6. Po utworzeniu aplikacji pojawi się:
-```bash
-- Client ID
-- Client Secret
-```
-Client Secret należy wygenerować przyciskiem **New Secret**
+
+4. Kliknij **Create**, a potem **Manage** przy utworzonej aplikacji.
+5. Skopiuj **Client ID** i wygeneruj **Client Secret** przyciskiem **New Secret**.
+
 ⚠️ Nie udostępniaj Client Secret publicznie.
 
-### 2. Konfiguracja appsettings.json
+### 2. Wpisanie danych w aplikacji
 
-1. Otwórz plik **appsettings.json** z folderu gdzie jest aplikacja
-2. Uzupełnij sekcję Twitch
-   
-```bash
-"Twitch": {
-    "ClientId": "TWOJ_CLIENT_ID",
-    "ClientSecret": "TWOJ_CLIENT_SECRET",
-    "RedirectUri": "http://localhost:8888/twitch/callback"
-  }
-```
-Tu przykład:
+1. Uruchom `BingoOverlay.exe` i otwórz <http://localhost:8888/Admin/Twitch> (przycisk ⚙️ w prawym górnym rogu panelu).
+2. Wpisz **Client ID** i **Client Secret**, a następnie kliknij **Zapisz**.
 
-```bash
-"Twitch": {
-    "ClientId": "abc123xyz",
-    "ClientSecret": "secret-value",
-    "RedirectUri": "http://localhost:8888/twitch/callback"
-  }
-```
+Dane są zapisywane w lokalnej bazie. Zapisany Client Secret nie jest wyświetlany ponownie. Jeśli pole zostawisz puste, dotychczasowy sekret nie zostanie zmieniony.
+
+> Starsze wersje wczytywały dane z sekcji `Twitch` w `appsettings.json`. Jeśli masz tam wpisane dane, zostaną zaimportowane do bazy, a plik nie jest już potrzebny do konfiguracji.
+
 ### 3. Połączenie z Twitch
-Po uruchomieniu aplikacji (BingoOverlay.exe):
 
-1. Otwórz stronę aplikacji.
-2. Kliknij przycisk: **Połącz z Twitch**
-3. Nastąpi przekierowanie do strony logowania Twitch
-4. Zaakceptuj wymagane uprawnienia
-5. Po poprawnej autoryzacji aplikacja zostanie połączona z kontem Twitch
-   
-Połączenie jest wykorzystywane do obsługi funkcji Twitch, takich jak:
+1. Na stronie `/Admin/Twitch` kliknij **Połącz Twitch**.
+2. Zaloguj się na Twitch i zaakceptuj wymagane uprawnienia.
+3. Po autoryzacji status w prawym górnym rogu panelu pokaże połączenie z kontem.
 
-   odbieranie zdarzeń z kanału,
-   integracja z czatem,
-   automatyczne aktualizowanie bingo.
+Połączenie służy do odbierania wiadomości z czatu, czyli komend bingo i aktywatorów wiadomości.
 
-# 📺 Dodanie do OBS
+## 📺 Dodanie do OBS
 
-1. Uruchom aplikację.
-2. W OBS dodaj źródło:
-   
-```bash
-Źródło → Przeglądarka (Browser Source)
-```
-3. Ustaw URL:
+1. W OBS dodaj źródło: **Źródła → + → Przeglądarka (Browser Source)**.
+2. Ustaw adres nakładki:
 
-```bash
-http://localhost:8888
-```
-
-4. Ustaw rozdzielczość (potem w OBS można zmieniać rozmiar widżetu, a plansza automatycznie się skaluje):
-```bash
-700 x 700
-```
-
-5. Gotowe — bingo będzie widoczne na streamie.
-
-
-## 💬 Dostępne komendy Twitch
-
-Po połączeniu aplikacji z kanałem Twitch dostępne są komendy sterujące planszą Bingo.
-
-### 🎯 Komenda Bingo
-
-| Komenda | Opis | Uprawnienia |
+| Nakładka | Adres URL | Zalecany rozmiar |
 |---|---|---|
-| `!bingo <numer>` | Oznacza kafelek jako wykonany | Streamer, Moderator |
-| `!bingoreset` | Resetuje całą planszę Bingo | Streamer |
-| `!bingolosuj` | Układa losowo kafelki | Streamer |
----
+| Bingo | `http://localhost:8888/Overlay` | 700 x 700 |
+| Odliczanie | `http://localhost:8888/Countdown` | dowolny (dopasuj do układu) |
 
-### Przykłady użycia
+Rozmiar źródła można później zmieniać w OBS, a plansza bingo skaluje się automatycznie. Aktywatory wiadomości odtwarzają dźwięk przez nakładkę bingo, więc źródło musi być aktywne w OBS.
 
-Oznaczenie kafelka numer 1 lub kafelka numer 18:
-```bash
+## 🖥️ Panel admina
+
+Menu na górze strony udostępnia:
+
+| Sekcja | Opis |
+|---|---|
+| **Bingo → Panel admina** (`/Admin`) | Edycja tekstu i oznaczanie kafelków, uprawnienia moderatorów i VIP-ów oraz ukrywanie nakładki po czasie bez aktywności |
+| **Bingo → Dostosowanie wyglądu** | Kolory, zaokrąglenia, rozmiar kafelków i kolor linii |
+| **Odliczanie → Panel admina** | Ustawienie czasu (w minutach), start, pauza i reset oraz wygląd odliczania |
+| **Aktywatory wiadomości → Aktywatory** | Dodawanie fraz z plikami MP3 odtwarzanymi po ich wpisaniu na czacie |
+| **Aktywatory wiadomości → Ustawienia** | Włączanie aktywatorów, dozwolone role (subskrybent, VIP, moderator, streamer) i cooldown |
+| **⚙️** (`/Admin/Twitch`) | Client ID i Client Secret aplikacji Twitch oraz połączenie z kontem |
+
+## 💬 Komendy Twitch
+
+Po połączeniu aplikacji z kanałem Twitch dostępne są komendy sterujące planszą.
+
+| Komenda | Opis | Kto może użyć |
+|---|---|---|
+| `!bingo <numer>` | Oznacza kafelek jako wykonany | Streamer oraz (jeśli włączone w panelu) moderatorzy i VIP-y |
+| `!bingoreset` | Resetuje całą planszę | Streamer |
+| `!bingolosuj` | Układa kafelki losowo | Streamer |
+| `!bingostatus` | Pokazuje nakładkę, jeśli była ukryta po czasie bez aktywności | Streamer oraz (jeśli włączone) moderatorzy i VIP-y |
+
+Przykłady:
+
+```
 !bingo 1
 !bingo 18
-```
-- Próba użycia numeru spoza zakresu nie zmienia planszy.
-
-Resetowanie całej planszy:
-```bash
 !bingoreset
+!bingolosuj
 ```
-- Reset planszy usuwa wszystkie oznaczenia wykonanych kafelków.
 
-  ### 🔒 Uprawnienia Twitch 
+- Numer spoza zakresu nie zmienia planszy.
+- Reset usuwa wszystkie oznaczenia wykonanych kafelków.
 
-| Rola na kanale | `!bingo` | `!bingoreset` | `!binglosuj` |
+### 🔒 Uprawnienia
+
+Uprawnienia są sprawdzane na podstawie odznak użytkownika Twitch wysyłającego wiadomość. Dostęp moderatorów i VIP-ów włączasz w **Panelu admina → Uprawnienia**. Streamer zawsze ma dostęp.
+
+| Rola na kanale | `!bingo` | `!bingoreset` | `!bingolosuj` |
 |---|---|---|---|
 | Widz | ❌ | ❌ | ❌ |
-| Moderator | ✅ | ❌ | ❌ |
+| VIP | ⚙️ opcjonalnie | ❌ | ❌ |
+| Moderator | ⚙️ domyślnie ✅ | ❌ | ❌ |
 | Streamer | ✅ | ✅ | ✅ |
 
-Uprawnienia są sprawdzane na podstawie roli użytkownika Twitch wysyłającego wiadomość.
+Aktywatory wiadomości mają osobne uprawnienia (w tym subskrybenci), ustawiane w **Aktywatory wiadomości → Ustawienia**.
 
 ## 📄 License
 
