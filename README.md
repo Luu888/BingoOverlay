@@ -133,6 +133,7 @@ Po połączeniu aplikacji z kanałem Twitch dostępne są komendy sterujące pla
 | `!bingo <numer>` | Oznacza kafelek jako wykonany | Streamer oraz (jeśli włączone w panelu) moderatorzy i VIP-y |
 | `!bingoreset` | Resetuje całą planszę | Streamer |
 | `!bingolosuj` | Układa kafelki losowo | Streamer |
+| `!sounds` | Wypisuje na czacie listę dostępnych dźwięków (co najwyżej raz na 30 s) | Osoby, które mogą wywoływać dźwięki (ustawienia aktywatorów) |
 | `!bingostatus` | Pokazuje nakładkę, jeśli była ukryta po czasie bez aktywności | Streamer oraz (jeśli włączone) moderatorzy i VIP-y |
 
 Przykłady:

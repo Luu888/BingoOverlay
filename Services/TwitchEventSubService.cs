@@ -18,6 +18,8 @@ public class TwitchEventSubService : BackgroundService
     private readonly IHubContext<BingoHub> _hubContext;
     private readonly TwitchAuthService _authService;
     private readonly Dictionary<int, DateTime> _triggerCooldowns = [];
+    private static readonly TimeSpan SoundsCommandCooldown = TimeSpan.FromSeconds(30);
+    private DateTime _lastSoundsCommand = DateTime.MinValue;
 
     public TwitchEventSubService(
         IHttpClientFactory httpClientFactory,
@@ -228,6 +230,12 @@ public class TwitchEventSubService : BackgroundService
         if (!allowed)
             return;
 
+        if (text.Equals(SoundsCommand.Name, StringComparison.OrdinalIgnoreCase))
+        {
+            await HandleSoundsCommandAsync(db, scope.ServiceProvider.GetRequiredService<IChatSender>());
+            return;
+        }
+
         var trigger = (await db.MessageTriggers.ToListAsync())
             .FirstOrDefault(x => x.Text.Equals(text, StringComparison.OrdinalIgnoreCase));
 
@@ -252,6 +260,36 @@ public class TwitchEventSubService : BackgroundService
         await _hubContext.Clients.All.SendAsync(
             "PlayMessageSound",
             $"{MessageTriggerService.UrlPrefix}{trigger.FileName}");
+    }
+
+    private async Task HandleSoundsCommandAsync(BingoDbContext db, IChatSender chat)
+    {
+        var now = DateTime.UtcNow;
+
+        if (now < _lastSoundsCommand + SoundsCommandCooldown)
+            return;
+
+        try
+        {
+            var names = await db.MessageTriggers
+                .OrderBy(x => x.Id)
+                .Select(x => x.Text)
+                .ToListAsync();
+
+            var messages = SoundsCommand.BuildMessages(names);
+
+            if (messages.Count == 0)
+                return;
+
+            _lastSoundsCommand = now;
+
+            foreach (var chatMessage in messages)
+                await chat.SendAsync(chatMessage);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Sounds command error: {ex.Message}");
+        }
     }
 
     private async Task HandleBingoShuffleAsync(CancellationToken cancellationToken)
