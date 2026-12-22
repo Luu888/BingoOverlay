@@ -4,6 +4,7 @@ public enum LotteryCommandKind
 {
     None,
     Start,
+    Close,
     Draw
 }
 
@@ -29,6 +30,9 @@ public static class LotteryCommandParser
 
             return new LotteryCommand(LotteryCommandKind.Start, name);
         }
+
+        if (tokens[1].Equals("zamknij", StringComparison.OrdinalIgnoreCase) && tokens.Length == 2)
+            return new LotteryCommand(LotteryCommandKind.Close, null);
 
         if (tokens[1].Equals("losuj", StringComparison.OrdinalIgnoreCase) && tokens.Length == 2)
             return new LotteryCommand(LotteryCommandKind.Draw, null);

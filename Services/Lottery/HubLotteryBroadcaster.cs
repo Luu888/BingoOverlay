@@ -14,4 +14,7 @@ public class HubLotteryBroadcaster : ILotteryBroadcaster
 
     public Task PublishAsync(LotteryState state) =>
         _hub.Clients.All.SendAsync("LotteryUpdated", state);
+
+    public Task PublishEntryAsync(LotteryEntryView entry, int total) =>
+        _hub.Clients.All.SendAsync("LotteryEntryAdded", entry, total);
 }

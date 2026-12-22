@@ -1,15 +1,27 @@
 @page
+@using System.Globalization
+@using BingoOverlay.Models
 @using BingoOverlay.Models.Enums
 @model BingoOverlay.Pages.Admin.LotteryModel
 
 @{
     Layout = "_Layout";
     ViewData["Title"] = "Losowanie";
+    var polish = CultureInfo.GetCultureInfo("pl-PL");
+    var jsonOptions = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web);
+}
+
+@functions {
+    private static string Names(IEnumerable<LotteryWinner> winners, CultureInfo culture) =>
+        string.Join(", ", winners
+            .OrderBy(x => x.Position)
+            .Select(x => $"{x.UserName} ({x.ChancePercent.ToString("0.0", culture)}%)"));
 }
 
 @Html.AntiForgeryToken()
 
 <link rel="stylesheet" href="~/css/admin.css" />
+<link rel="stylesheet" href="~/css/lottery.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/admin-lottery.css" asp-append-version="true" />
 
 <div class="admin-container lottery-admin">
@@ -18,28 +30,64 @@
 
     <ul class="nav nav-tabs lottery-tabs" role="tablist">
         <li class="nav-item" role="presentation">
-            <button class="nav-link active" id="tab-create" data-bs-toggle="tab" data-bs-target="#pane-create"
-                    type="button" role="tab" aria-controls="pane-create" aria-selected="true">Tworzenie</button>
+            <button class="nav-link active" id="tab-active" data-bs-toggle="tab" data-bs-target="#pane-active"
+                    type="button" role="tab" aria-controls="pane-active" aria-selected="true">Aktywne losowanie</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-manage" data-bs-toggle="tab" data-bs-target="#pane-manage"
+                    type="button" role="tab" aria-controls="pane-manage" aria-selected="false">Zarządzanie</button>
         </li>
         <li class="nav-item" role="presentation">
             <button class="nav-link" id="tab-results" data-bs-toggle="tab" data-bs-target="#pane-results"
                     type="button" role="tab" aria-controls="pane-results" aria-selected="false">Wyniki</button>
         </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-appearance" data-bs-toggle="tab" data-bs-target="#pane-appearance"
+                    type="button" role="tab" aria-controls="pane-appearance" aria-selected="false">Wygląd</button>
+        </li>
     </ul>
+
+    <div class="lottery-error alert alert-danger" id="lotteryError" role="alert" hidden></div>
 
     <div class="tab-content">
 
-        <div class="tab-pane fade show active" id="pane-create" role="tabpanel" aria-labelledby="tab-create">
+        <div class="tab-pane fade show active" id="pane-active" role="tabpanel" aria-labelledby="tab-active">
 
             <div class="lottery-status" id="lotteryStatus" data-status="@Model.State.Status">
                 <div class="status-text" id="statusText"></div>
-                <div class="status-actions">
+
+                <div class="status-actions" id="startControls">
+                    <select class="form-select" id="startSelect" aria-label="Losowanie do uruchomienia">
+                        @foreach (var lottery in Model.Lotteries)
+                        {
+                            <option value="@lottery.Id" selected="@lottery.IsDefault">@lottery.Name (@lottery.Command)</option>
+                        }
+                    </select>
+                    <button type="button" class="btn btn-primary" id="startLottery">Start</button>
+                </div>
+
+                <div class="status-actions" id="openControls" hidden>
+                    <button type="button" class="btn btn-warning" id="closeEntries">Zamknij zapisy</button>
                     <button type="button" class="btn btn-success" id="drawNow">Losuj teraz</button>
                     <button type="button" class="btn btn-outline-danger" id="cancelLottery">Anuluj</button>
                 </div>
             </div>
 
-            <div class="lottery-error alert alert-danger" id="lotteryError" role="alert" hidden></div>
+            <section class="entrants" id="entrants" hidden>
+                <h2>Zapisani: <span id="entrantCount">0</span></h2>
+                <p class="entrants-empty" id="entrantsEmpty">Nikt jeszcze się nie zapisał.</p>
+                <ul class="entrant-list" id="entrantList"></ul>
+                <p class="entrants-more" id="entrantsMore" hidden></p>
+            </section>
+
+            <p class="idle-hint" id="idleHint">
+                Wybierz losowanie i kliknij Start albo napisz <code>!loteria start</code> na czacie.
+                Zapisani pojawią się tu na bieżąco.
+            </p>
+
+        </div>
+
+        <div class="tab-pane fade" id="pane-manage" role="tabpanel" aria-labelledby="tab-manage">
 
             <table class="table table-dark align-middle lottery-table">
                 <thead>
@@ -75,13 +123,12 @@
                             <td>@(lottery.TimerSeconds > 0 ? $"{lottery.TimerSeconds} s" : "bez limitu")</td>
                             <td>
                                 <div class="row-actions">
-                                <button type="button" class="btn btn-sm btn-primary" data-action="start">Start</button>
-                                <button type="button" class="btn btn-sm btn-outline-light" data-action="edit">Edytuj</button>
-                                @if (!lottery.IsDefault)
-                                {
-                                    <button type="button" class="btn btn-sm btn-outline-light" data-action="default">Ustaw jako domyślne</button>
-                                    <button type="button" class="btn btn-sm btn-outline-danger" data-action="delete">Usuń</button>
-                                }
+                                    <button type="button" class="btn btn-sm btn-outline-light" data-action="edit">Edytuj</button>
+                                    @if (!lottery.IsDefault)
+                                    {
+                                        <button type="button" class="btn btn-sm btn-outline-light" data-action="default">Ustaw jako domyślne</button>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" data-action="delete">Usuń</button>
+                                    }
                                 </div>
                             </td>
                         </tr>
@@ -140,34 +187,137 @@
                         <th>Status</th>
                         <th>Zapisani</th>
                         <th>Zwycięzcy</th>
+                        <th></th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach (var run in Model.History)
                     {
+                        var current = run.Winners.Where(x => x.Round == run.DrawCount).ToList();
+                        var earlier = run.Winners.Where(x => x.Round < run.DrawCount).GroupBy(x => x.Round).OrderBy(x => x.Key).ToList();
+
                         <tr>
                             <td>@((run.FinishedAt ?? run.StartedAt).ToLocalTime().ToString("dd.MM.yyyy HH:mm"))</td>
                             <td>@run.Name</td>
                             <td>@(run.Status == LotteryStatus.Finished ? "Zakończone" : "Anulowane")</td>
                             <td>@run.TotalEntries</td>
                             <td>
-                                @if (run.Winners.Count == 0)
+                                @if (current.Count == 0)
                                 {
                                     <span class="text-white-50">brak</span>
                                 }
                                 else
                                 {
-                                    @string.Join(", ", run.Winners.OrderBy(x => x.Position).Select(x => $"{x.UserName} ({x.ChancePercent.ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("pl-PL"))}%)"))
+                                    @Names(current, polish)
+                                }
+
+                                @foreach (var round in earlier)
+                                {
+                                    <div class="earlier-round">Wcześniej (losowanie @round.Key): @Names(round, polish)</div>
+                                }
+                            </td>
+                            <td>
+                                @if (run.Status == LotteryStatus.Finished && run.TotalEntries > 0)
+                                {
+                                    <button type="button" class="btn btn-sm btn-outline-light redraw-btn"
+                                            data-id="@run.Id" data-name="@run.Name">Losuj ponownie</button>
                                 }
                             </td>
                         </tr>
                     }
                     @if (Model.History.Count == 0)
                     {
-                        <tr><td colspan="5" class="text-white">Brak wyników. Wyniki pojawią się po pierwszym losowaniu.</td></tr>
+                        <tr><td colspan="6" class="text-white">Brak wyników. Wyniki pojawią się po pierwszym losowaniu.</td></tr>
                     }
                 </tbody>
             </table>
+
+        </div>
+
+        <div class="tab-pane fade" id="pane-appearance" role="tabpanel" aria-labelledby="tab-appearance">
+
+            <div class="appearance-layout">
+
+                <form id="appearanceForm" class="appearance-form" autocomplete="off">
+                    <div class="appearance-group">
+                        <h2 class="appearance-heading">Bilet losowania</h2>
+                        <label class="color-field">
+                            <input type="color" id="apTicketColor" value="@Model.Appearance.TicketColor" />
+                            <span>Kolor początkowy</span>
+                        </label>
+                        <label class="color-field">
+                            <input type="color" id="apTicketColorEnd" value="@Model.Appearance.TicketColorEnd" />
+                            <span>Kolor końcowy</span>
+                        </label>
+                    </div>
+
+                    <div class="appearance-group">
+                        <h2 class="appearance-heading">Bilet zwycięzcy</h2>
+                        <label class="color-field">
+                            <input type="color" id="apWinnerColor" value="@Model.Appearance.WinnerColor" />
+                            <span>Kolor początkowy</span>
+                        </label>
+                        <label class="color-field">
+                            <input type="color" id="apWinnerColorEnd" value="@Model.Appearance.WinnerColorEnd" />
+                            <span>Kolor końcowy</span>
+                        </label>
+                    </div>
+
+                    <div class="appearance-group">
+                        <h2 class="appearance-heading">Napisy i odcinek</h2>
+                        <label class="color-field">
+                            <input type="color" id="apTextColor" value="@Model.Appearance.TextColor" />
+                            <span>Kolor czcionki</span>
+                        </label>
+                        <label class="color-field">
+                            <input type="color" id="apStubColor" value="@Model.Appearance.StubColor" />
+                            <span>Kolor odcinka z licznikiem</span>
+                        </label>
+                        <label class="range-field">
+                            <span>Krycie odcinka: <strong id="apStubOpacityValue">@Model.Appearance.StubOpacity</strong>%</span>
+                            <input type="range" id="apStubOpacity" min="0" max="100" step="1" value="@Model.Appearance.StubOpacity" />
+                        </label>
+                    </div>
+
+                    <div id="appearanceError" class="alert alert-danger" role="alert" hidden></div>
+
+                    <div class="appearance-actions">
+                        <button type="submit" class="btn btn-primary">Zapisz wygląd</button>
+                        <button type="button" class="btn btn-outline-light" id="resetAppearance">Przywróć domyślne</button>
+                    </div>
+                </form>
+
+                <div class="appearance-preview">
+                    <h2 class="appearance-heading">Podgląd</h2>
+                    <div class="lottery-stage preview-stage" id="appearancePreview" data-status="open">
+                        <div class="ticket-shell">
+                            <div class="ticket ticket-open">
+                                <div class="ticket-main">
+                                    <div class="ticket-name">Losowanie</div>
+                                    <div class="ticket-command">!ticket</div>
+                                </div>
+                                <div class="ticket-stub">
+                                    <div class="stub-value">1:30</div>
+                                    <div class="stub-note">24 zapisanych</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="ticket-shell is-win">
+                            <div class="ticket ticket-win">
+                                <div class="ticket-main">
+                                    <div class="ticket-winner">Streamer</div>
+                                </div>
+                                <div class="ticket-stub">
+                                    <div class="stub-value">12,5%</div>
+                                    <div class="stub-note">szansy</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="appearance-hint">Zmiany widać w nakładce od razu po zapisaniu, bez odświeżania OBS.</p>
+                </div>
+
+            </div>
 
         </div>
 
@@ -176,6 +326,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@latest/dist/browser/signalr.min.js"></script>
 <script>
-    window.initialLotteryState = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.State, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)));
+    window.initialLotteryState = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.State, jsonOptions));
+    window.initialLotteryEntries = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Entries, jsonOptions));
 </script>
 <script src="~/js/admin-lottery.js" asp-append-version="true"></script>

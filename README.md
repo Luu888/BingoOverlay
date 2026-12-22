@@ -111,7 +111,7 @@ Menu na górze strony udostępnia:
 | **Bingo → Panel admina** (`/Admin`) | Edycja tekstu i oznaczanie kafelków, uprawnienia moderatorów i VIP-ów oraz ukrywanie nakładki po czasie bez aktywności |
 | **Bingo → Dostosowanie wyglądu** | Kolory, zaokrąglenia, rozmiar kafelków i kolor linii |
 | **Odliczanie → Panel admina** | Ustawienie czasu (w minutach), start, pauza i reset oraz wygląd odliczania |
-| **Losowanie → Panel admina** (`/Admin/Lottery`) | Zakładka **Tworzenie**: start, losowanie od razu i anulowanie oraz lista i formularz losowań (nazwa, komenda zapisu, mnożnik szans suba, liczba zwycięzców, timer). Zakładka **Wyniki**: historia losowań ze zwycięzcami i ich szansami |
+| **Losowanie → Panel admina** (`/Admin/Lottery`) | Zakładka **Aktywne losowanie**: wybór losowania i Start, Zamknij zapisy, Losuj teraz, Anuluj oraz lista zapisanych odświeżana na żywo. Zakładka **Zarządzanie**: lista losowań i formularz (nazwa, komenda zapisu, mnożnik szans suba, liczba zwycięzców, timer). Zakładka **Wyniki**: historia losowań ze zwycięzcami i ich szansami oraz przycisk **Losuj ponownie**. Zakładka **Wygląd**: kolory biletu losowania i zwycięzcy, kolor czcionki, kolor i krycie odcinka z licznikiem, podgląd na żywo oraz **Przywróć domyślne** |
 | **Aktywatory wiadomości → Aktywatory** | Dodawanie fraz z plikami MP3 odtwarzanymi po ich wpisaniu na czacie |
 | **Aktywatory wiadomości → Ustawienia** | Włączanie aktywatorów, dozwolone role (subskrybent, VIP, moderator, streamer) i cooldown |
 | **⚙️** (`/Admin/Twitch`) | Client ID i Client Secret aplikacji Twitch oraz połączenie z kontem |
@@ -154,17 +154,22 @@ Aktywatory wiadomości mają osobne uprawnienia (w tym subskrybenci), ustawiane 
 
 ## 🎟️ Losowanie
 
-Streamer tworzy losowania w **Losowanie → Panel admina → Tworzenie**. Zawsze jedno z nich jest domyślne.
+Streamer tworzy losowania w **Losowanie → Panel admina → Zarządzanie**, a uruchamia je w zakładce **Aktywne losowanie**. Zawsze jedno z nich jest domyślne.
 
 | Komenda | Opis | Kto może użyć |
 |---|---|---|
-| `!ticket` (komendę każdego losowania ustawiasz w panelu) | Zapisuje widza do trwającego losowania, jeden zapis na osobę | Widzowie (streamer nie bierze udziału) |
+| `!ticket` (komendę każdego losowania ustawiasz w panelu) | Zapisuje widza do trwającego losowania, jeden zapis na osobę | Widzowie i streamer |
 | `!loteria start` | Uruchamia domyślne losowanie | Streamer |
 | `!loteria start <nazwa>` | Uruchamia losowanie o podanej nazwie | Streamer |
+| `!loteria zamknij` | Zamyka zapisy: nowe zapisy są odrzucane, a timer przestaje losować automatycznie. Zwycięzców losujesz potem ręcznie | Streamer |
 | `!loteria losuj` | Kończy trwające losowanie od razu, bez względu na timer | Streamer |
 
 - Losowanie kończy się po upływie timera (jeśli ustawiono) albo po `!loteria losuj` lub przycisku **Losuj teraz** w panelu.
+- Zapisy możesz zamknąć wcześniej (`!loteria zamknij` lub przycisk **Zamknij zapisy**). Po zamknięciu nikt nowy się nie zapisze, timer przestaje losować samodzielnie, a wynik losujesz ręcznie. Nakładka pokazuje wtedy napis „Zamknięte”.
 - Zwycięzcy są różnymi osobami, domyślnie wygrywa jedna. Liczbę zwycięzców ustawiasz w losowaniu.
+- Streamer też może się zapisać tą samą komendą co widzowie (bez bonusu suba).
+- W zakładce **Wyniki** przycisk **Losuj ponownie** losuje od nowa zwycięzców wybranego rozdania spośród tych samych zapisanych. Nowy wynik trafia na czat i nakładkę, a poprzedni zostaje w historii. Ponowne losowanie jest możliwe, gdy nie trwa żadne losowanie.
+- W zakładce **Wygląd** zmieniasz kolory nakładki. Zapisana zmiana pojawia się w OBS od razu, bez odświeżania źródła.
 - Subskrybenci mają większą wagę (domyślnie x5). Szansa na wygraną to waga widza podzielona przez sumę wag wszystkich zapisanych.
 - Wynik pisze na czacie konto streamera: kto wygrał i jaką miał szansę. Nakładka `/Lottery` pokazuje zwycięzców przez 30 sekund.
 - Trwające losowanie jest zapisane w bazie, więc przeżywa restart aplikacji.

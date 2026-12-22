@@ -191,27 +191,29 @@ public class LotteryService
     {
         var active = _runtime.Active;
 
-        if (active == null || string.IsNullOrEmpty(userId))
+        if (active == null || active.EntriesClosed || string.IsNullOrEmpty(userId))
             return false;
 
         var run = await _db.LotteryRuns
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Id == active.RunId && x.Status == LotteryStatus.Open);
 
-        if (run == null)
+        if (run == null || run.EntriesClosed)
             return false;
 
         if (await _db.LotteryEntries.AnyAsync(x => x.RunId == run.Id && x.UserId == userId))
             return false;
 
-        _db.LotteryEntries.Add(new LotteryEntry
+        var entry = new LotteryEntry
         {
             RunId = run.Id,
             UserId = userId,
             UserName = userName,
             IsSubscriber = isSubscriber,
             Weight = isSubscriber ? run.SubscriberMultiplier : 1
-        });
+        };
+
+        _db.LotteryEntries.Add(entry);
 
         try
         {
@@ -222,11 +224,90 @@ public class LotteryService
             return false;
         }
 
-        _runtime.IncrementEntries();
+        var total = _runtime.IncrementEntries();
 
+        await PublishEntrySafeAsync(new LotteryEntryView(userName, entry.Weight, isSubscriber), total);
         await PublishEntriesAsync();
 
         return true;
+    }
+
+    public async Task<List<LotteryEntryView>> GetEntriesAsync()
+    {
+        var active = _runtime.Active;
+
+        if (active == null)
+            return [];
+
+        return await _db.LotteryEntries
+            .AsNoTracking()
+            .Where(x => x.RunId == active.RunId)
+            .OrderBy(x => x.Id)
+            .Select(x => new LotteryEntryView(x.UserName, x.Weight, x.IsSubscriber))
+            .ToListAsync();
+    }
+
+    public async Task<string?> RedrawAsync(int runId)
+    {
+        IReadOnlyList<string> messages;
+
+        await _runtime.DrawGate.WaitAsync();
+
+        try
+        {
+            if (await _db.LotteryRuns.AnyAsync(x => x.Status == LotteryStatus.Open))
+                return "Najpierw zakończ trwające losowanie.";
+
+            var run = await _db.LotteryRuns
+                .Include(x => x.Winners)
+                .FirstOrDefaultAsync(x => x.Id == runId && x.Status == LotteryStatus.Finished);
+
+            if (run == null)
+                return "Nie znaleziono zakończonego losowania.";
+
+            var entries = await _db.LotteryEntries
+                .Where(x => x.RunId == run.Id)
+                .OrderBy(x => x.Id)
+                .ToListAsync();
+
+            if (entries.Count == 0)
+                return "To losowanie nie miało zapisanych osób.";
+
+            var winners = LotteryDrawer.Draw(entries, run.WinnerCount, Random.Shared);
+
+            run.DrawCount++;
+            run.FinishedAt = _time.GetUtcNow();
+
+            foreach (var winner in winners)
+            {
+                run.Winners.Add(new LotteryWinner
+                {
+                    UserId = winner.Entry.UserId,
+                    UserName = winner.Entry.UserName,
+                    Weight = winner.Entry.Weight,
+                    ChancePercent = winner.ChancePercent,
+                    Position = winner.Position,
+                    Round = run.DrawCount
+                });
+            }
+
+            await _db.SaveChangesAsync();
+
+            _runtime.SetLastResultRunId(run.Id);
+
+            messages = LotteryMessages.Winners(
+                winners.Select(x => (x.Entry.UserName, x.ChancePercent)).ToList(),
+                redraw: true);
+        }
+        finally
+        {
+            _runtime.DrawGate.Release();
+        }
+
+        await PublishSafeAsync(await GetStateAsync());
+        await SendChatSafeAsync(messages);
+
+        return null;
     }
 
     public async Task<LotteryRun?> DrawAsync()
@@ -272,6 +353,7 @@ public class LotteryService
             await _db.SaveChangesAsync();
 
             _runtime.SetActive(null);
+            _runtime.SetLastResultRunId(run.Id);
 
             messages = LotteryMessages.Winners(
                 winners.Select(x => (x.Entry.UserName, x.ChancePercent)).ToList());
@@ -285,6 +367,43 @@ public class LotteryService
         await SendChatSafeAsync(messages);
 
         return run;
+    }
+
+    public async Task<string?> CloseEntriesAsync()
+    {
+        string name;
+        int count;
+
+        await _runtime.DrawGate.WaitAsync();
+
+        try
+        {
+            var run = await _db.LotteryRuns.FirstOrDefaultAsync(x => x.Status == LotteryStatus.Open);
+
+            if (run == null)
+                return "Żadne losowanie nie trwa.";
+
+            if (run.EntriesClosed)
+                return "Zapisy są już zamknięte.";
+
+            run.EntriesClosed = true;
+
+            await _db.SaveChangesAsync();
+
+            count = await _db.LotteryEntries.CountAsync(x => x.RunId == run.Id);
+            name = run.Name;
+
+            _runtime.SetActive(new ActiveLottery(run.Id, run.Name, run.Command, null, true), count);
+        }
+        finally
+        {
+            _runtime.DrawGate.Release();
+        }
+
+        await PublishSafeAsync(await GetStateAsync());
+        await SendChatSafeAsync([LotteryMessages.EntriesClosed(name, count)]);
+
+        return null;
     }
 
     public async Task<bool> CancelAsync()
@@ -325,15 +444,27 @@ public class LotteryService
         {
             var entries = await _db.LotteryEntries.CountAsync(x => x.RunId == open.Id);
 
-            return new LotteryState("open", open.Name, open.Command, open.EndsAt, entries, [], null);
+            return new LotteryState(
+                "open",
+                open.Name,
+                open.Command,
+                open.EntriesClosed ? null : open.EndsAt,
+                entries,
+                [],
+                null,
+                open.EntriesClosed);
         }
 
-        var finished = await _db.LotteryRuns
+        var lastResultId = _runtime.LastResultRunId;
+
+        var query = _db.LotteryRuns
             .AsNoTracking()
             .Include(x => x.Winners)
-            .Where(x => x.Status == LotteryStatus.Finished)
-            .OrderByDescending(x => x.Id)
-            .FirstOrDefaultAsync();
+            .Where(x => x.Status == LotteryStatus.Finished);
+
+        var finished = lastResultId != null
+            ? await query.FirstOrDefaultAsync(x => x.Id == lastResultId)
+            : await query.OrderByDescending(x => x.Id).FirstOrDefaultAsync();
 
         if (finished?.FinishedAt == null
             || _time.GetUtcNow() - finished.FinishedAt.Value > TimeSpan.FromSeconds(FinishedVisibleSeconds))
@@ -346,6 +477,7 @@ public class LotteryService
             null,
             finished.TotalEntries,
             finished.Winners
+                .Where(x => x.Round == finished.DrawCount)
                 .OrderBy(x => x.Position)
                 .Select(x => new LotteryWinnerView(x.UserName, x.ChancePercent))
                 .ToList(),
@@ -375,7 +507,9 @@ public class LotteryService
 
         var entries = await _db.LotteryEntries.CountAsync(x => x.RunId == run.Id);
 
-        _runtime.SetActive(new ActiveLottery(run.Id, run.Name, run.Command, run.EndsAt), entries);
+        _runtime.SetActive(
+            new ActiveLottery(run.Id, run.Name, run.Command, run.EntriesClosed ? null : run.EndsAt, run.EntriesClosed),
+            entries);
     }
 
     private async Task PublishEntriesAsync()
@@ -416,6 +550,18 @@ public class LotteryService
                 Console.WriteLine($"Lottery publish error: {ex.Message}");
             }
         });
+    }
+
+    private async Task PublishEntrySafeAsync(LotteryEntryView entry, int total)
+    {
+        try
+        {
+            await _broadcaster.PublishEntryAsync(entry, total);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Lottery publish error: {ex.Message}");
+        }
     }
 
     private async Task PublishSafeAsync(LotteryState state)

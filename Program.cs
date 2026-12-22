@@ -40,6 +40,7 @@ builder.Services.AddScoped<CountdownService>();
 builder.Services.AddScoped<MessageTriggerService>();
 builder.Services.AddScoped<TwitchCredentialsService>();
 builder.Services.AddScoped<LotteryService>();
+builder.Services.AddScoped<LotteryAppearanceService>();
 builder.Services.AddSingleton<LotteryRuntime>();
 builder.Services.AddSingleton<TwitchAuthService>();
 builder.Services.AddSingleton<IChatSender, TwitchChatSender>();

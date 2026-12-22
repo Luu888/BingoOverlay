@@ -147,6 +147,44 @@ namespace BingoOverlay.Migrations
                     b.ToTable("Lotteries");
                 });
 
+            modelBuilder.Entity("BingoOverlay.Models.LotteryAppearance", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("StubColor")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("StubOpacity")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("TextColor")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TicketColor")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TicketColorEnd")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("WinnerColor")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("WinnerColorEnd")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("LotteryAppearance");
+                });
+
             modelBuilder.Entity("BingoOverlay.Models.LotteryEntry", b =>
                 {
                     b.Property<int>("Id")
@@ -188,8 +226,14 @@ namespace BingoOverlay.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("DrawCount")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTimeOffset?>("EndsAt")
                         .HasColumnType("TEXT");
+
+                    b.Property<bool>("EntriesClosed")
+                        .HasColumnType("INTEGER");
 
                     b.Property<DateTimeOffset?>("FinishedAt")
                         .HasColumnType("TEXT");
@@ -241,6 +285,9 @@ namespace BingoOverlay.Migrations
                         .HasColumnType("REAL");
 
                     b.Property<int>("Position")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Round")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("RunId")

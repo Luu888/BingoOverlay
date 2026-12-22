@@ -30,5 +30,9 @@ public class LotteryRun
 
     public double TotalWeight { get; set; }
 
+    public int DrawCount { get; set; } = 1;
+
+    public bool EntriesClosed { get; set; }
+
     public List<LotteryWinner> Winners { get; set; } = [];
 }

@@ -17,4 +17,6 @@ public class LotteryWinner
     public double ChancePercent { get; set; }
 
     public int Position { get; set; }
+
+    public int Round { get; set; } = 1;
 }

@@ -14,19 +14,24 @@ public static class LotteryMessages
         return timerSeconds > 0 ? $"{text} Czas: {timerSeconds} s." : text;
     }
 
+    public static string EntriesClosed(string name, int count) =>
+        $"🔒 Zapisy do losowania „{name}” zostały zamknięte. Zapisanych: {count}.";
+
     public static string NoEntries() => "Nikt się nie zapisał do losowania.";
 
-    public static IReadOnlyList<string> Winners(IReadOnlyList<(string Name, double Chance)> winners)
+    public static IReadOnlyList<string> Winners(IReadOnlyList<(string Name, double Chance)> winners, bool redraw = false)
     {
         if (winners.Count == 0)
             return [NoEntries()];
 
+        var lead = redraw ? "🔁 Ponowne losowanie! " : "🎉 ";
+
         if (winners.Count == 1)
-            return [$"🎉 Wygrywa @{winners[0].Name}! Szansa na wygraną: {FormatChance(winners[0].Chance)}%."];
+            return [$"{lead}Wygrywa @{winners[0].Name}! Szansa na wygraną: {FormatChance(winners[0].Chance)}%."];
 
         var items = winners.Select(x => $"@{x.Name} ({FormatChance(x.Chance)}%)").ToList();
         var messages = new List<string>();
-        var current = "🎉 Wygrali: ";
+        var current = $"{lead}Wygrali: ";
         var hasItem = false;
 
         foreach (var item in items)

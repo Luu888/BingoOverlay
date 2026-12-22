@@ -23,6 +23,7 @@ public class BingoDbContext : DbContext
     public DbSet<LotteryRun> LotteryRuns => Set<LotteryRun>();
     public DbSet<LotteryEntry> LotteryEntries => Set<LotteryEntry>();
     public DbSet<LotteryWinner> LotteryWinners => Set<LotteryWinner>();
+    public DbSet<LotteryAppearance> LotteryAppearance => Set<LotteryAppearance>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

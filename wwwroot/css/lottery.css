@@ -1,6 +1,5 @@
 .lottery-stage {
     --stub: 168px;
-    --ink: #18121f;
     --notch: 15px;
     display: flex;
     flex-direction: column;
@@ -12,7 +11,7 @@
     padding: 16px;
     box-sizing: border-box;
     font-family: 'Segoe UI', Arial, sans-serif;
-    color: var(--ink);
+    color: var(--lottery-text, #18121f);
 }
 
 .lottery-stage[data-status="idle"] {
@@ -21,11 +20,11 @@
 
 .ticket-shell {
     width: 100%;
-    filter: drop-shadow(0 0 14px rgba(255, 105, 210, .65));
+    filter: drop-shadow(0 0 14px var(--ticket-glow, rgba(255, 105, 210, .65)));
 }
 
 .ticket-shell.is-win {
-    filter: drop-shadow(0 0 14px rgba(50, 213, 131, .6));
+    filter: drop-shadow(0 0 14px var(--winner-glow, rgba(50, 213, 131, .6)));
 }
 
 .ticket-shell[hidden] {
@@ -37,7 +36,7 @@
     grid-template-columns: 1fr var(--stub);
     min-height: 132px;
     border-radius: 20px;
-    background: linear-gradient(135deg, #ff8fd8, #c99cff);
+    background: linear-gradient(135deg, var(--ticket-start, #ff8fd8), var(--ticket-end, #c99cff));
     -webkit-mask:
         radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, transparent 97%, #000) top / 100% 51% no-repeat,
         radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
@@ -47,7 +46,7 @@
 }
 
 .ticket-win {
-    background: linear-gradient(135deg, #7dffb2, #32d583);
+    background: linear-gradient(135deg, var(--winner-start, #7dffb2), var(--winner-end, #32d583));
 }
 
 .ticket-main {
@@ -94,8 +93,8 @@
     justify-content: center;
     gap: 2px;
     padding: 12px 10px;
-    border-left: 3px dashed rgba(24, 18, 31, .38);
-    background: rgba(255, 243, 251, .55);
+    border-left: 3px dashed var(--stub-border, rgba(24, 18, 31, .38));
+    background: var(--stub-bg, rgba(255, 243, 251, .55));
     font-variant-numeric: tabular-nums;
 }
 
@@ -103,6 +102,10 @@
     font-size: 40px;
     font-weight: 900;
     line-height: 1;
+}
+
+.stub-value.is-text {
+    font-size: 24px;
 }
 
 .stub-note {

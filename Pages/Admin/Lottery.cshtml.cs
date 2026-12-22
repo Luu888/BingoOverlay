@@ -8,16 +8,22 @@ namespace BingoOverlay.Pages.Admin;
 public class LotteryModel : PageModel
 {
     private readonly LotteryService _lotteryService;
+    private readonly LotteryAppearanceService _appearanceService;
 
     public List<Lottery> Lotteries { get; private set; } = [];
 
     public List<LotteryRun> History { get; private set; } = [];
 
+    public List<LotteryEntryView> Entries { get; private set; } = [];
+
     public LotteryState State { get; private set; } = LotteryState.Idle;
 
-    public LotteryModel(LotteryService lotteryService)
+    public LotteryAppearance Appearance { get; private set; } = new();
+
+    public LotteryModel(LotteryService lotteryService, LotteryAppearanceService appearanceService)
     {
         _lotteryService = lotteryService;
+        _appearanceService = appearanceService;
     }
 
     public async Task OnGetAsync()
@@ -25,10 +31,15 @@ public class LotteryModel : PageModel
         Lotteries = await _lotteryService.GetAllAsync();
         History = await _lotteryService.GetHistoryAsync();
         State = await _lotteryService.GetStateAsync();
+        Entries = await _lotteryService.GetEntriesAsync();
+        Appearance = await _appearanceService.GetAsync();
     }
 
     public async Task<IActionResult> OnGetStateAsync() =>
         new JsonResult(await _lotteryService.GetStateAsync());
+
+    public async Task<IActionResult> OnGetEntriesAsync() =>
+        new JsonResult(await _lotteryService.GetEntriesAsync());
 
     public async Task<IActionResult> OnPostSaveAsync(
         int id,
@@ -73,11 +84,47 @@ public class LotteryModel : PageModel
         return Result(run == null ? "Żadne losowanie nie trwa." : null);
     }
 
+    public async Task<IActionResult> OnPostCloseEntriesAsync() =>
+        Result(await _lotteryService.CloseEntriesAsync());
+
+    public async Task<IActionResult> OnPostRedrawAsync(int id) =>
+        Result(await _lotteryService.RedrawAsync(id));
+
     public async Task<IActionResult> OnPostCancelAsync()
     {
         var cancelled = await _lotteryService.CancelAsync();
 
         return Result(cancelled ? null : "Żadne losowanie nie trwa.");
+    }
+
+    public async Task<IActionResult> OnPostSaveAppearanceAsync(
+        string? ticketColor,
+        string? ticketColorEnd,
+        string? winnerColor,
+        string? winnerColorEnd,
+        string? textColor,
+        string? stubColor,
+        int stubOpacity)
+    {
+        var error = await _appearanceService.SaveAsync(new LotteryAppearance
+        {
+            TicketColor = ticketColor ?? string.Empty,
+            TicketColorEnd = ticketColorEnd ?? string.Empty,
+            WinnerColor = winnerColor ?? string.Empty,
+            WinnerColorEnd = winnerColorEnd ?? string.Empty,
+            TextColor = textColor ?? string.Empty,
+            StubColor = stubColor ?? string.Empty,
+            StubOpacity = stubOpacity
+        });
+
+        return Result(error);
+    }
+
+    public async Task<IActionResult> OnPostResetAppearanceAsync()
+    {
+        await _appearanceService.ResetAsync();
+
+        return Result(null);
     }
 
     private static JsonResult Result(string? error) =>

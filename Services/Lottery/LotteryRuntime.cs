@@ -1,6 +1,6 @@
 namespace BingoOverlay.Services;
 
-public record ActiveLottery(int RunId, string Name, string Command, DateTimeOffset? EndsAt);
+public record ActiveLottery(int RunId, string Name, string Command, DateTimeOffset? EndsAt, bool EntriesClosed = false);
 
 public class LotteryRuntime
 {
@@ -10,12 +10,17 @@ public class LotteryRuntime
     private int _entryCount;
     private long _lastPublishTick;
     private int _publishPending;
+    private int _lastResultRunId;
 
     public SemaphoreSlim DrawGate { get; } = new(1, 1);
 
     public ActiveLottery? Active => Volatile.Read(ref _active);
 
     public int EntryCount => Volatile.Read(ref _entryCount);
+
+    public int? LastResultRunId => Volatile.Read(ref _lastResultRunId) is var id and > 0 ? id : null;
+
+    public void SetLastResultRunId(int runId) => Volatile.Write(ref _lastResultRunId, runId);
 
     public event Action? Changed;
 
@@ -56,6 +61,6 @@ public class LotteryRuntime
         if (active == null)
             return null;
 
-        return new LotteryState("open", active.Name, active.Command, active.EndsAt, EntryCount, [], null);
+        return new LotteryState("open", active.Name, active.Command, active.EndsAt, EntryCount, [], null, active.EntriesClosed);
     }
 }

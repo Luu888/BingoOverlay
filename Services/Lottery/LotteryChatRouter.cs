@@ -33,6 +33,16 @@ public static class LotteryChatRouter
                 return;
             }
 
+            if (command.Kind == LotteryCommandKind.Close)
+            {
+                var error = await service.CloseEntriesAsync();
+
+                if (error != null)
+                    await chat.SendAsync(error);
+
+                return;
+            }
+
             if (await service.DrawAsync() == null)
                 await chat.SendAsync("Żadne losowanie nie trwa.");
 
@@ -41,7 +51,7 @@ public static class LotteryChatRouter
 
         var active = runtime.Active;
 
-        if (active == null || isBroadcaster)
+        if (active == null)
             return;
 
         if (text.Equals(active.Command, StringComparison.OrdinalIgnoreCase))

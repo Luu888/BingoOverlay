@@ -27,6 +27,12 @@ connection.on("LotteryUpdated", function (data) {
     applyState(data);
 });
 
+connection.on("LotteryAppearanceUpdated", function (variables) {
+    Object.entries(variables).forEach(([name, value]) => {
+        document.documentElement.style.setProperty(name, value);
+    });
+});
+
 function startConnection() {
     connection.start()
         .then(() => {
@@ -78,7 +84,15 @@ function remainingSeconds() {
 }
 
 function renderTime() {
+    const closed = state.entriesClosed === true;
     const remaining = remainingSeconds();
+
+    timeElement.classList.toggle("is-text", closed);
+
+    if (closed) {
+        timeElement.textContent = "Zamknięte";
+        return;
+    }
 
     timeElement.textContent = remaining === null ? "∞" : formatTime(remaining);
 }
@@ -159,7 +173,7 @@ function applyState(next) {
 
         renderTime();
 
-        if (state.endsAt) {
+        if (state.endsAt && !state.entriesClosed) {
             tickHandle = setInterval(renderTime, 250);
         }
 

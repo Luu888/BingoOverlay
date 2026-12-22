@@ -7,12 +7,16 @@ namespace BingoOverlay.Pages;
 public class LotteryModel : PageModel
 {
     private readonly LotteryService _lotteryService;
+    private readonly LotteryAppearanceService _appearanceService;
 
     public string StateJson { get; private set; } = "null";
 
-    public LotteryModel(LotteryService lotteryService)
+    public string AppearanceCss { get; private set; } = string.Empty;
+
+    public LotteryModel(LotteryService lotteryService, LotteryAppearanceService appearanceService)
     {
         _lotteryService = lotteryService;
+        _appearanceService = appearanceService;
     }
 
     public async Task OnGetAsync()
@@ -20,5 +24,6 @@ public class LotteryModel : PageModel
         var state = await _lotteryService.GetStateAsync();
 
         StateJson = JsonSerializer.Serialize(state, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        AppearanceCss = LotteryAppearanceService.ToCss(await _appearanceService.GetAsync());
     }
 }
