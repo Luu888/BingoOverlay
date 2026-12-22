@@ -89,6 +89,9 @@ Połącz Twitch
 3. Po powrocie do aplikacji status w prawym górnym rogu pokaże,
 że konto jest połączone.
 
+Jeśli łączyłeś Twitch w starszej wersji, połącz go ponownie, aby nadać
+uprawnienie do odczytu nagród za punkty kanału.
+
 
 Dodanie do OBS
 
@@ -140,6 +143,13 @@ Aktywatory wiadomości
   gdy ktoś wpisze daną frazę na czacie
 - Ustawienia - włączanie aktywatorów, dozwolone role
   (subskrybent, VIP, moderator, streamer) i cooldown w sekundach
+
+Nagrody
+- Lista nagród za punkty kanału. Przycisk "Pobierz listę osób" przy nagrodzie
+  pobiera nieodebrane wykupienia: nick pojawia się tyle razy, ile razy osoba
+  wykupiła nagrodę. Aplikacja niczego nie oznacza jako zrealizowane.
+  Uwaga: Twitch może odmówić pobrania wykupień nagród dodanych ręcznie
+  w panelu Twitcha (błąd 403), bo nie należą do aplikacji.
 
 Losowanie
 - Nakładka OBS - adres http://localhost:8888/Lottery (przezroczysta,

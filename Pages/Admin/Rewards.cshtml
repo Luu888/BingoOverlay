@@ -1,0 +1,89 @@
+@page
+@model BingoOverlay.Pages.Admin.RewardsModel
+
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Nagrody za punkty";
+}
+
+<link rel="stylesheet" href="~/css/admin.css" />
+
+<div class="admin-container">
+
+    <h1>🎁 Nagrody za punkty kanału</h1>
+
+    @if (Model.Error != null)
+    {
+        <div class="alert alert-danger">@Model.Error</div>
+    }
+    else if (Model.Rewards.Count == 0)
+    {
+        <div class="alert alert-info">Brak nagród na kanale.</div>
+    }
+
+    <div class="settings-card mt-3">
+        @foreach (var reward in Model.Rewards)
+        {
+            <div class="reward-row d-flex align-items-center gap-3 mb-2" data-reward-id="@reward.Id">
+                <span style="width:14px;height:14px;border-radius:3px;background:@(reward.BackgroundColor ?? "#9147ff")"></span>
+                <strong class="flex-grow-1">
+                    @reward.Title
+                    <small class="text-white-50">(@reward.Cost pkt@(reward.IsEnabled ? "" : ", wyłączona"))</small>
+                </strong>
+                <button type="button" class="btn btn-primary fetch-btn">📋 Pobierz listę osób</button>
+            </div>
+        }
+    </div>
+
+    <div id="result" class="settings-card mt-3" style="display:none;">
+        <h2 id="result-title"></h2>
+        <div id="result-error" class="alert alert-danger" style="display:none;"></div>
+        <div id="result-summary" class="text-white mb-2"></div>
+        <textarea id="result-names" class="form-control" rows="12" readonly></textarea>
+        <button type="button" id="copy-btn" class="btn btn-dark mt-2">Kopiuj</button>
+    </div>
+</div>
+
+<script>
+    const result = document.getElementById('result');
+    const errorBox = document.getElementById('result-error');
+    const namesBox = document.getElementById('result-names');
+    const summary = document.getElementById('result-summary');
+
+    document.querySelectorAll('.fetch-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const row = btn.closest('.reward-row');
+            const title = row.querySelector('strong').firstChild.textContent.trim();
+
+            btn.disabled = true;
+            result.style.display = '';
+            document.getElementById('result-title').textContent = title;
+            errorBox.style.display = 'none';
+            namesBox.value = '';
+            summary.textContent = 'Pobieranie…';
+
+            try {
+                const response = await fetch('?handler=Redemptions&rewardId=' + encodeURIComponent(row.dataset.rewardId));
+                const data = await response.json();
+
+                if (data.error) {
+                    errorBox.textContent = data.error;
+                    errorBox.style.display = '';
+                    summary.textContent = '';
+                } else {
+                    namesBox.value = data.names.join('\n');
+                    const unique = new Set(data.names).size;
+                    summary.textContent = `Nieodebranych: ${data.names.length}, unikalnych osób: ${unique}`;
+                }
+            } catch (e) {
+                errorBox.textContent = 'Nie udało się pobrać listy: ' + e;
+                errorBox.style.display = '';
+                summary.textContent = '';
+            } finally {
+                btn.disabled = false;
+            }
+        });
+    });
+
+    document.getElementById('copy-btn').addEventListener('click', () => navigator.clipboard.writeText(namesBox.value));
+</script>

@@ -12,6 +12,7 @@ Widget Bingo 5x5 dla streamerów Twitch, przeznaczony do wyświetlania w OBS. Op
 - ⏱️ Nakładka z odliczaniem (czas, kolor cyfr, tło lub przezroczystość)
 - 🔊 Aktywatory wiadomości: fraza na czacie odtwarza wybrany plik MP3 na nakładce (z cooldownem i wyborem ról)
 - 🎟️ Losowanie: widzowie zapisują się komendą (domyślnie `!ticket`), suby mają większą szansę, zwycięzców losuje timer lub `!loteria losuj`, a wynik trafia na czat i na nakładkę
+- 🎁 Nagrody za punkty kanału: lista nagród i przycisk pobierający nicki osób z nieodebranymi wykupieniami (nick powtórzony tyle razy, ile razy wykupiono nagrodę)
 - 💬 Integracja z czatem Twitch (EventSub) i konfiguracja danych Twitch z poziomu panelu
 - 🖥️ Ikona w zasobniku systemowym (tray) z szybkim dostępem do panelu i adresu nakładki
 - 🔄 Automatyczne aktualizacje z GitHub Releases
@@ -87,7 +88,9 @@ Dane są zapisywane w lokalnej bazie. Zapisany Client Secret nie jest wyświetla
 2. Zaloguj się na Twitch i zaakceptuj wymagane uprawnienia.
 3. Po autoryzacji status w prawym górnym rogu panelu pokaże połączenie z kontem.
 
-Połączenie służy do odbierania wiadomości z czatu, czyli komend bingo i aktywatorów wiadomości.
+Połączenie służy do odbierania wiadomości z czatu, czyli komend bingo i aktywatorów wiadomości, oraz do odczytu nagród za punkty kanału (uprawnienie `channel:read:redemptions`).
+
+> Jeśli łączyłeś Twitch w starszej wersji, połącz go ponownie (**Połącz Twitch**), aby nadać nowe uprawnienie do nagród za punkty kanału.
 
 ## 📺 Dodanie do OBS
 
@@ -112,9 +115,14 @@ Menu na górze strony udostępnia:
 | **Bingo → Dostosowanie wyglądu** | Kolory, zaokrąglenia, rozmiar kafelków i kolor linii |
 | **Odliczanie → Panel admina** | Ustawienie czasu (w minutach), start, pauza i reset oraz wygląd odliczania |
 | **Losowanie → Panel admina** (`/Admin/Lottery`) | Zakładka **Aktywne losowanie**: wybór losowania i Start, Zamknij zapisy, Losuj teraz, Anuluj oraz lista zapisanych odświeżana na żywo. Zakładka **Zarządzanie**: lista losowań i formularz (nazwa, komenda zapisu, mnożnik szans suba, liczba zwycięzców, timer). Zakładka **Wyniki**: historia losowań ze zwycięzcami i ich szansami oraz przycisk **Losuj ponownie**. Zakładka **Wygląd**: kolory biletu losowania i zwycięzcy, kolor czcionki, kolor i krycie odcinka z licznikiem, podgląd na żywo oraz **Przywróć domyślne** |
+| **Nagrody** (`/Admin/Rewards`) | Lista nagród za punkty kanału. Przycisk **Pobierz listę osób** przy nagrodzie pobiera na żywo nieodebrane wykupienia: nick pojawia się tyle razy, ile razy osoba wykupiła nagrodę (z podsumowaniem i przyciskiem Kopiuj). Aplikacja niczego nie oznacza jako zrealizowane, wykupienia zostają w kolejce Twitcha |
 | **Aktywatory wiadomości → Aktywatory** | Dodawanie fraz z plikami MP3 odtwarzanymi po ich wpisaniu na czacie |
 | **Aktywatory wiadomości → Ustawienia** | Włączanie aktywatorów, dozwolone role (subskrybent, VIP, moderator, streamer) i cooldown |
 | **⚙️** (`/Admin/Twitch`) | Client ID i Client Secret aplikacji Twitch oraz połączenie z kontem |
+
+### 🎁 Ograniczenie nagród za punkty
+
+Twitch pozwala odczytać wykupienia tylko nagród utworzonych przez tę samą aplikację (Client ID). Lista nagród wyświetla się zawsze, ale dla nagród dodanych ręcznie w panelu Twitcha przycisk **Pobierz listę osób** może pokazać błąd 403.
 
 ## 💬 Komendy Twitch
 

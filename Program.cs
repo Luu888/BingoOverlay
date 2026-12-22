@@ -43,6 +43,7 @@ builder.Services.AddScoped<LotteryService>();
 builder.Services.AddScoped<LotteryAppearanceService>();
 builder.Services.AddSingleton<LotteryRuntime>();
 builder.Services.AddSingleton<TwitchAuthService>();
+builder.Services.AddSingleton<ChannelPointsService>();
 builder.Services.AddSingleton<IChatSender, TwitchChatSender>();
 builder.Services.AddSingleton<ILotteryBroadcaster, HubLotteryBroadcaster>();
 builder.Services.AddSingleton(TimeProvider.System);

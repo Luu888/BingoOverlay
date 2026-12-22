@@ -46,7 +46,7 @@ public class TwitchController : Controller
             "?response_type=code" +
             $"&client_id={clientId}" +
             $"&redirect_uri={Uri.EscapeDataString(redirectUri)}" +
-            "&scope=user:read:chat+user:write:chat";
+            "&scope=user:read:chat+user:write:chat+channel:read:redemptions";
 
 
         return Redirect(url);
