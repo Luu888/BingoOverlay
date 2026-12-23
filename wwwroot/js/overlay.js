@@ -52,8 +52,10 @@ connection.on(
 
 connection.on(
     "PlayMessageSound",
-    function (url) {
-        new Audio(url).play()
+    function (url, volume) {
+        const audio = new Audio(url);
+        audio.volume = volume / 100;
+        audio.play()
             .catch(err => {
                 console.log("Audio blocked:", err);
             });

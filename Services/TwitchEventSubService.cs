@@ -282,7 +282,8 @@ public class TwitchEventSubService : BackgroundService
 
         await _hubContext.Clients.All.SendAsync(
             "PlayMessageSound",
-            $"{MessageTriggerService.UrlPrefix}{trigger.FileName}");
+            $"{MessageTriggerService.UrlPrefix}{trigger.FileName}",
+            trigger.Volume);
     }
 
     private async Task HandleSoundsCommandAsync(BingoDbContext db, IChatSender chat)

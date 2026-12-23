@@ -40,6 +40,7 @@
                 <th>Wiadomość</th>
                 <th>Dźwięk</th>
                 <th>Podgląd</th>
+                <th>Głośność</th>
                 <th></th>
             </tr>
         </thead>
@@ -51,6 +52,14 @@
                     <td>@trigger.OriginalFileName</td>
                     <td><audio controls preload="none" src="/audio/triggers/@trigger.FileName"></audio></td>
                     <td>
+                        <form method="post" asp-page-handler="Volume" asp-route-id="@trigger.Id"
+                              class="volume-form d-flex align-items-center gap-2">
+                            <input type="range" name="volume" class="form-range" min="0" max="100" step="1"
+                                   value="@trigger.Volume" aria-label="Głośność: @trigger.Text" />
+                            <output class="text-nowrap">@trigger.Volume%</output>
+                        </form>
+                    </td>
+                    <td>
                         <form method="post" asp-page-handler="Delete" asp-route-id="@trigger.Id"
                               onsubmit="return confirm('Usunąć ten aktywator?');">
                             <button type="submit" class="btn btn-sm btn-danger">Usuń</button>
@@ -60,8 +69,40 @@
             }
             @if (Model.Triggers.Count == 0)
             {
-                <tr><td colspan="4" class="text-white">Brak aktywatorów.</td></tr>
+                <tr><td colspan="5" class="text-white">Brak aktywatorów.</td></tr>
             }
         </tbody>
     </table>
 </div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll(".volume-form").forEach(form => {
+            const slider = form.querySelector("input[type=range]");
+            const output = form.querySelector("output");
+            const audio = form.closest("tr").querySelector("audio");
+
+            // Podgląd gra tak głośno jak na nakładce.
+            const apply = () => {
+                output.textContent = slider.value + "%";
+                audio.volume = slider.value / 100;
+            };
+
+            slider.addEventListener("input", apply);
+
+            slider.addEventListener("change", async () => {
+                try {
+                    const response = await fetch(form.action, { method: "post", body: new FormData(form) });
+
+                    if (!response.ok)
+                        throw new Error(response.status);
+                } catch {
+                    output.textContent = "Błąd zapisu";
+                }
+            });
+
+            form.addEventListener("submit", e => e.preventDefault());
+            apply();
+        });
+    </script>
+}

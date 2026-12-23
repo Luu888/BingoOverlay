@@ -9,4 +9,7 @@ public class MessageTrigger
     public string FileName { get; set; } = string.Empty;
 
     public string OriginalFileName { get; set; } = string.Empty;
+
+    /// <summary>Głośność odtwarzania na nakładce w procentach (0-100).</summary>
+    public int Volume { get; set; } = 100;
 }

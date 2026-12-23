@@ -95,6 +95,17 @@ public class MessageTriggerService
         return null;
     }
 
+    public async Task SetVolumeAsync(int id, int volume)
+    {
+        var trigger = await _db.MessageTriggers.FindAsync(id);
+
+        if (trigger == null)
+            return;
+
+        trigger.Volume = Math.Clamp(volume, 0, 100);
+        await _db.SaveChangesAsync();
+    }
+
     public async Task DeleteAsync(int id)
     {
         var trigger = await _db.MessageTriggers.FindAsync(id);

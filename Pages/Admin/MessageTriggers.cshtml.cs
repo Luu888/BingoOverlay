@@ -31,6 +31,13 @@ public class MessageTriggersModel : PageModel
         return RedirectToPage();
     }
 
+    public async Task<IActionResult> OnPostVolumeAsync(int id, int volume)
+    {
+        await _service.SetVolumeAsync(id, volume);
+
+        return new NoContentResult();
+    }
+
     public async Task<IActionResult> OnPostDeleteAsync(int id)
     {
         await _service.DeleteAsync(id);
