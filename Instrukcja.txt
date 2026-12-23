@@ -133,9 +133,11 @@ Menu na górze strony:
 
 Bingo
 - Nakładka OBS - podgląd nakładki bingo
-- Panel admina - edycja tekstu i oznaczanie kafelków, uprawnienia
-  moderatorów i VIP-ów, ukrywanie bingo po czasie bez aktywności
-- Dostosowanie wyglądu - kolory, rozmiar kafelków, kolor linii
+- Panel admina, zakładka Plansza - edycja tekstu i oznaczanie kafelków
+- Panel admina, zakładka Wygląd - kolory, zaokrąglenie, rozmiar kafelków,
+  kolor linii i podgląd
+- Panel admina, zakładka Ustawienia - uprawnienia moderatorów i VIP-ów,
+  ukrywanie bingo po czasie bez aktywności
 
 Odliczanie
 - Nakładka OBS - podgląd odliczania

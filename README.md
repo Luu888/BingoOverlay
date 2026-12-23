@@ -114,8 +114,7 @@ Menu na górze strony udostępnia:
 
 | Sekcja | Opis |
 |---|---|
-| **Bingo → Panel admina** (`/Admin`) | Edycja tekstu i oznaczanie kafelków, uprawnienia moderatorów i VIP-ów oraz ukrywanie nakładki po czasie bez aktywności |
-| **Bingo → Dostosowanie wyglądu** | Kolory, zaokrąglenia, rozmiar kafelków i kolor linii |
+| **Bingo → Panel admina** (`/Admin`) | Zakładka **Plansza**: edycja tekstu i oznaczanie kafelków. Zakładka **Wygląd**: kolory, zaokrąglenia, rozmiar kafelków i kolor linii z podglądem. Zakładka **Ustawienia**: uprawnienia moderatorów i VIP-ów oraz ukrywanie nakładki po czasie bez aktywności |
 | **Odliczanie → Panel admina** | Ustawienie czasu (w minutach), start, pauza i reset oraz wygląd odliczania |
 | **Losowanie → Panel admina** (`/Admin/Lottery`) | Zakładka **Aktywne losowanie**: wybór losowania i Start, Zamknij zapisy, Losuj teraz, Anuluj oraz lista zapisanych odświeżana na żywo. Zakładka **Zarządzanie**: lista losowań i formularz (nazwa, komenda zapisu, mnożnik szans suba, liczba zwycięzców, timer). Zakładka **Wyniki**: historia losowań ze zwycięzcami i ich szansami oraz przycisk **Losuj ponownie**. Zakładka **Wygląd**: kolory biletu losowania i zwycięzcy, kolor czcionki, kolor i krycie odcinka z licznikiem, podgląd na żywo oraz **Przywróć domyślne** |
 | **Koło fortuny → Panel admina** (`/Admin/Wheel`) | Zakładka **Koło**: pola (każde w osobnej linii), przycisk **Zakręć kołem** i przełącznik widoczności na nakładce. Zakładka **Historia**: ostatnie 100 wyników. Zakładka **Wygląd**: kolory, szerokość koła i czas kręcenia z podglądem. Zakładka **Ustawienia**: dodawanie nowego koła (od razu staje się wybranym), wybór, zmiana nazwy i usuwanie kół oraz czy wysyłać wylosowaną wartość na czat |

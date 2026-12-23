@@ -126,3 +126,38 @@ form {
     .countdown-duration-input input {
         max-width: 150px;
     }
+
+/* Podgląd wyglądu kafelków; zmienne ustawia admin.js */
+.preview-tiles {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+.tile-preview {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: var(--size, 120px);
+    height: var(--size, 120px);
+    max-width: 100%;
+    border: 3px solid rgba(255,255,255,.9);
+    border-radius: var(--radius, 22px);
+    background: linear-gradient( 135deg, var(--tile-start), var(--tile-end) );
+    color: var(--tile-text);
+    font-size: 18px;
+    font-weight: 800;
+    text-shadow: 0 2px 5px rgba(0,0,0,.3);
+}
+
+.tile-preview.done {
+    background: linear-gradient( 135deg, var(--done-start), var(--done-end) );
+}
+
+.preview-line {
+    height: 12px;
+    margin: 16px 24px 0;
+    border-radius: 999px;
+    background: var(--line-color);
+}

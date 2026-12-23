@@ -20,6 +20,12 @@ public class IndexModel : PageModel
     [BindProperty]
     public Settings Settings { get; set; } = default!;
 
+    public BingoAppearance Appearance { get; set; } = default!;
+
+    // Aktywna zakładka: board (domyślna), look albo settings.
+    [BindProperty(SupportsGet = true)]
+    public string? Tab { get; set; }
+
     public IndexModel(BingoDbContext db, 
         IHubContext<BingoHub> hub,
         BingoService bingoService)
@@ -31,6 +37,11 @@ public class IndexModel : PageModel
 
     public async Task OnGetAsync()
     {
+        if (Tab is not ("look" or "settings"))
+            Tab = "board";
+
+        Appearance = await _db.BingoAppearance.FirstAsync();
+
         Tiles = await _db.Tiles
             .OrderBy(x => x.Position)
             .ToListAsync();
@@ -111,6 +122,27 @@ public class IndexModel : PageModel
             });
 
 
-        return RedirectToPage();
+        return RedirectToPage(new { tab = "settings" });
+    }
+
+    public async Task<IActionResult> OnPostSaveAppearanceAsync(
+        [Bind(Prefix = "Appearance")] BingoAppearance appearance)
+    {
+        var config = await _db.BingoAppearance.FirstAsync();
+
+        config.TileColor = appearance.TileColor;
+        config.TileColorEnd = appearance.TileColorEnd;
+        config.CompletedColor = appearance.CompletedColor;
+        config.CompletedColorEnd = appearance.CompletedColorEnd;
+        config.TextColor = appearance.TextColor;
+        config.LineColor = appearance.LineColor;
+        config.BorderRadius = appearance.BorderRadius;
+        config.TileSize = appearance.TileSize;
+
+        await _db.SaveChangesAsync();
+
+        await _hub.Clients.All.SendAsync("AppearanceUpdated", config);
+
+        return RedirectToPage(new { tab = "look" });
     }
 }

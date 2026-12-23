@@ -3,19 +3,51 @@
 
 @{
     Layout = "_Layout";
+    ViewData["Title"] = "Bingo";
+    var tabs = new (string Id, string Label)[]
+    {
+        ("board", "Plansza"),
+        ("look", "Wygląd"),
+        ("settings", "Ustawienia")
+    };
+    var colors = new (string Name, string Label, string Value, string Variable)[]
+    {
+        ("TileColor", "Kolor kafelka", Model.Appearance.TileColor, "--tile-start"),
+        ("TileColorEnd", "Drugi kolor kafelka", Model.Appearance.TileColorEnd, "--tile-end"),
+        ("CompletedColor", "Kolor ukończonego", Model.Appearance.CompletedColor, "--done-start"),
+        ("CompletedColorEnd", "Drugi kolor ukończonego", Model.Appearance.CompletedColorEnd, "--done-end"),
+        ("TextColor", "Kolor tekstu", Model.Appearance.TextColor, "--tile-text"),
+        ("LineColor", "Kolor linii bingo", Model.Appearance.LineColor, "--line-color")
+    };
+}
+
+@functions {
+    private string PaneClass(string tab) => Model.Tab == tab ? "tab-pane fade show active" : "tab-pane fade";
 }
 
 @Html.AntiForgeryToken()
 
-<link rel="stylesheet" href="~/css/admin.css" />
+<link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/admin-lottery.css" asp-append-version="true" />
 
-
-<div class="admin-container">
+<div class="admin-container lottery-admin">
 
     <h1>🍬 Bingo Panel</h1>
 
-    <div class="admin-layout">
-        <div class="bingo-section">
+    <ul class="nav nav-tabs lottery-tabs" role="tablist">
+        @foreach (var tab in tabs)
+        {
+            <li class="nav-item" role="presentation">
+                <button class="nav-link @(Model.Tab == tab.Id ? "active" : "")" id="tab-@tab.Id" data-tab="@tab.Id"
+                        data-bs-toggle="tab" data-bs-target="#pane-@tab.Id" type="button" role="tab"
+                        aria-controls="pane-@tab.Id" aria-selected="@(Model.Tab == tab.Id ? "true" : "false")">@tab.Label</button>
+            </li>
+        }
+    </ul>
+
+    <div class="tab-content">
+
+        <div class="@PaneClass("board")" id="pane-board" role="tabpanel" aria-labelledby="tab-board">
 
             <div class="bingo">
 
@@ -43,11 +75,53 @@
 
         </div>
 
-        <div class="settings-section">
+        <div class="@PaneClass("look")" id="pane-look" role="tabpanel" aria-labelledby="tab-look">
+            <div class="appearance-layout">
+
+                <form method="post" asp-page-handler="SaveAppearance" class="appearance-form" autocomplete="off">
+                    <div class="appearance-group">
+                        @foreach (var color in colors)
+                        {
+                            <label class="color-field">
+                                <input type="color" name="Appearance.@color.Name" value="@color.Value" data-var="@color.Variable" />
+                                <span>@color.Label</span>
+                            </label>
+                        }
+                    </div>
+
+                    <div class="appearance-group">
+                        <label class="range-field">
+                            <span>Zaokrąglenie (px)</span>
+                            <input asp-for="Appearance.BorderRadius" class="form-control" data-var="--radius" data-unit="px" required />
+                        </label>
+                        <label class="range-field">
+                            <span>Rozmiar kafelka (px)</span>
+                            <input asp-for="Appearance.TileSize" class="form-control" data-var="--size" data-unit="px" required />
+                        </label>
+                    </div>
+
+                    <div class="appearance-actions">
+                        <button type="submit" class="btn btn-primary">Zapisz wygląd</button>
+                    </div>
+                </form>
+
+                <div class="appearance-preview">
+                    <div class="preview-tiles">
+                        <div class="tile-preview">Pole</div>
+                        <div class="tile-preview done">Trafione</div>
+                    </div>
+                    <div class="preview-line"></div>
+                    <p class="appearance-hint">Zapisany wygląd pojawia się w OBS od razu, bez odświeżania źródła.</p>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="@PaneClass("settings")" id="pane-settings" role="tabpanel" aria-labelledby="tab-settings">
 
             <form method="post" asp-page-handler="SaveSettings">
 
-                <div class="settings-card">
+                <div class="settings-card lottery-form">
 
                     <h2>🔐 Uprawnienia</h2>
 
@@ -119,7 +193,6 @@
         </div>
 
     </div>
-
 </div>
 
 
