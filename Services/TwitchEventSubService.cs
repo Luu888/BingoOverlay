@@ -93,6 +93,8 @@ public class TwitchEventSubService : BackgroundService
 
         await HandleLotteryAsync(message, eventData, badges, permission);
 
+        await HandleWheelAsync(message, permission);
+
         var hasPermission = await IsAllowedUserAsync(badges);
 
         if (!hasPermission)
@@ -152,6 +154,27 @@ public class TwitchEventSubService : BackgroundService
             await HandleBingoCommandAsync(message, cancellationToken);
 
             return;
+        }
+    }
+
+    private async Task HandleWheelAsync(string? message, TwitchUserPermission permission)
+    {
+        if (permission != TwitchUserPermission.Broadcaster
+            || !WheelCommandParser.TryParse(message, out var wheelName))
+            return;
+
+        try
+        {
+            using var scope = _scopeFactory.CreateScope();
+
+            var error = await scope.ServiceProvider.GetRequiredService<WheelService>().SpinAsync(wheelName);
+
+            if (error != null)
+                await scope.ServiceProvider.GetRequiredService<IChatSender>().SendAsync(error);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Wheel chat error: {ex.Message}");
         }
     }
 

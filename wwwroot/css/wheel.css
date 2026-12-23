@@ -1,0 +1,100 @@
+.wheel-view {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(var(--wheel-size, 520px), 100vw, 76vh);
+    container-type: inline-size;
+    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
+    font-stretch: condensed;
+    transition: opacity .5s ease;
+}
+
+.wheel-view.is-hidden {
+    opacity: 0;
+}
+
+.wheel-view svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.wheel-rim {
+    fill: var(--wheel-rim);
+    stroke: var(--wheel-pointer);
+    stroke-width: 3;
+}
+
+.wheel-peg,
+.wheel-axle {
+    fill: #fff;
+}
+
+.wheel-hub {
+    fill: var(--wheel-rim);
+    stroke: var(--wheel-pointer);
+    stroke-width: 4;
+}
+
+.wheel-flapper {
+    fill: var(--wheel-pointer);
+    stroke: var(--wheel-rim);
+    stroke-width: 3;
+    stroke-linejoin: round;
+}
+
+.wheel-label {
+    fill: var(--wheel-text);
+    font-weight: 700;
+    text-anchor: end;
+    dominant-baseline: central;
+}
+
+.wheel-empty {
+    fill: #fff;
+    font-size: 18px;
+    text-anchor: middle;
+}
+
+.wheel-segment {
+    transition: opacity .4s ease;
+}
+
+.wheel-segment.is-dimmed {
+    opacity: .28;
+}
+
+.wheel-plate {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-height: 16cqw;
+    padding: 2.5cqw 6cqw;
+    border: 3px solid var(--wheel-pointer);
+    border-radius: 3cqw;
+    background: var(--wheel-rim);
+    color: #fff;
+    font-size: 8cqw;
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+    overflow-wrap: anywhere;
+    visibility: hidden;
+}
+
+.wheel-view[data-phase="result"] .wheel-plate {
+    visibility: visible;
+    animation: wheel-plate-in .45s cubic-bezier(.2, .9, .3, 1.3);
+}
+
+@keyframes wheel-plate-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6cqw) scale(.85);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wheel-view[data-phase="result"] .wheel-plate {
+        animation: none;
+    }
+}

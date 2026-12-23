@@ -1,0 +1,16 @@
+@page
+@model WheelModel
+
+@{
+    Layout = "_OverlayLayout";
+}
+
+<div id="wheelStage"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@latest/dist/browser/signalr.min.js"></script>
+<script>
+    window.initialWheelState = @Html.Raw(Model.StateJson);
+    window.initialWheelAppearance = @Html.Raw(Model.AppearanceJson);
+</script>
+<script src="~/js/wheel.js" asp-append-version="true"></script>
+<script src="~/js/wheel-overlay.js" asp-append-version="true"></script>

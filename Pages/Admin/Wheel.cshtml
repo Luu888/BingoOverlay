@@ -1,0 +1,213 @@
+@page
+@model BingoOverlay.Pages.Admin.WheelModel
+
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Koło fortuny";
+    var jsonOptions = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web);
+    var colors = new (string Id, string Label, string Value)[]
+    {
+        ("color1", "Wycinek 1", Model.Appearance.Color1),
+        ("color2", "Wycinek 2", Model.Appearance.Color2),
+        ("color3", "Wycinek 3", Model.Appearance.Color3),
+        ("color4", "Wycinek 4", Model.Appearance.Color4),
+        ("textColor", "Napisy na kole", Model.Appearance.TextColor),
+        ("rimColor", "Obręcz i tabliczka wyniku", Model.Appearance.RimColor),
+        ("pointerColor", "Zapadka i obwódki", Model.Appearance.PointerColor)
+    };
+}
+
+@Html.AntiForgeryToken()
+
+<link rel="stylesheet" href="~/css/admin.css" />
+<link rel="stylesheet" href="~/css/admin-lottery.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/wheel.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/admin-wheel.css" asp-append-version="true" />
+
+<div class="admin-container lottery-admin">
+
+    <h1>🎡 Koło fortuny</h1>
+
+    <ul class="nav nav-tabs lottery-tabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="tab-wheel" data-bs-toggle="tab" data-bs-target="#pane-wheel"
+                    type="button" role="tab" aria-controls="pane-wheel" aria-selected="true">Koło</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-history" data-bs-toggle="tab" data-bs-target="#pane-history"
+                    type="button" role="tab" aria-controls="pane-history" aria-selected="false">Historia</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-look" data-bs-toggle="tab" data-bs-target="#pane-look"
+                    type="button" role="tab" aria-controls="pane-look" aria-selected="false">Wygląd</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tab-settings" data-bs-toggle="tab" data-bs-target="#pane-settings"
+                    type="button" role="tab" aria-controls="pane-settings" aria-selected="false">Ustawienia</button>
+        </li>
+    </ul>
+
+    <div class="alert alert-danger" id="wheelError" role="alert" hidden></div>
+
+    <div class="tab-content">
+
+        <div class="tab-pane fade show active" id="pane-wheel" role="tabpanel" aria-labelledby="tab-wheel">
+            <div class="wheel-layout">
+
+                <div class="wheel-side">
+                    <div id="liveWheel"></div>
+                    <button type="button" class="btn btn-success btn-lg" id="spinWheel">Zakręć kołem</button>
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="wheelVisible" />
+                        <label class="form-check-label" for="wheelVisible">Pokazuj koło na nakładce cały czas</label>
+                    </div>
+                    <p class="wheel-hint">Po odznaczeniu koło pojawia się tylko na czas kręcenia i wyniku.</p>
+                </div>
+
+                <div class="wheel-editor">
+                    <div class="wheel-card">
+                        <h2>Koło z nagród za punkty</h2>
+
+                        <button type="button" class="btn btn-outline-light" id="loadRewards">Pobierz nagrody z Twitcha</button>
+
+                        <div id="rewardStep" hidden>
+                            <label class="form-label mt-3" for="rewardSelect">Nagroda</label>
+                            <div class="input-group">
+                                <select class="form-select" id="rewardSelect"></select>
+                                <button type="button" class="btn btn-outline-light" id="loadRedemptions">Wczytaj wykupienia</button>
+                            </div>
+                        </div>
+
+                        <p class="wheel-hint mt-2" id="rewardStatus" role="status"></p>
+
+                        <form id="rewardForm" autocomplete="off" hidden>
+                            <label class="form-label mt-2" for="rewardNames">Nieukończone wykupienia. Możesz usunąć kogoś przed stworzeniem koła.</label>
+                            <textarea class="form-control" id="rewardNames" rows="8" required></textarea>
+                            <label class="form-label mt-2" for="rewardWheelName">Nazwa koła</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="rewardWheelName" maxlength="50" required />
+                                <button type="submit" class="btn btn-primary">Stwórz koło</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="wheel-card">
+                        <h2>Pola: <span id="itemCount">0</span></h2>
+
+                        <form id="itemForm" autocomplete="off">
+                            <label class="form-label" for="itemInput">Nowe pola, każde w osobnej linii. Powtórzone pole ma większą szansę.</label>
+                            <textarea class="form-control" id="itemInput" rows="3" required></textarea>
+                            <button type="submit" class="btn btn-primary mt-2">Dodaj pola</button>
+                        </form>
+
+                        <p class="wheel-hint" id="itemsEmpty">Koło jest puste. Dodaj co najmniej dwa pola.</p>
+                        <ul class="item-list" id="itemList"></ul>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="pane-history" role="tabpanel" aria-labelledby="tab-history">
+            <table class="table table-dark align-middle lottery-table">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Koło</th>
+                        <th>Wylosowano</th>
+                    </tr>
+                </thead>
+                <tbody id="historyBody"></tbody>
+            </table>
+        </div>
+
+        <div class="tab-pane fade" id="pane-look" role="tabpanel" aria-labelledby="tab-look">
+            <div class="appearance-layout">
+
+                <form id="lookForm" class="appearance-form" autocomplete="off">
+                    <div class="appearance-group">
+                        @foreach (var color in colors)
+                        {
+                            <label class="color-field">
+                                <input type="color" name="@color.Id" value="@color.Value" />
+                                <span>@color.Label</span>
+                            </label>
+                        }
+                    </div>
+
+                    <div class="appearance-group">
+                        <label class="range-field">
+                            <span>Szerokość koła w OBS: <strong data-value="size">@Model.Appearance.Size</strong> px</span>
+                            <input type="range" name="size" min="200" max="1000" step="10" value="@Model.Appearance.Size" />
+                        </label>
+                        <label class="range-field">
+                            <span>Czas kręcenia: <strong data-value="spinSeconds">@Model.Appearance.SpinSeconds</strong> s</span>
+                            <input type="range" name="spinSeconds" min="3" max="20" step="1" value="@Model.Appearance.SpinSeconds" />
+                        </label>
+                    </div>
+
+                    <div class="appearance-actions">
+                        <button type="submit" class="btn btn-primary">Zapisz wygląd</button>
+                        <button type="button" class="btn btn-outline-light" id="resetLook">Przywróć domyślne</button>
+                    </div>
+                </form>
+
+                <div class="appearance-preview">
+                    <div id="previewWheel"></div>
+                    <p class="appearance-hint">Zapisany wygląd pojawia się w OBS od razu, bez odświeżania źródła.</p>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="pane-settings" role="tabpanel" aria-labelledby="tab-settings">
+            <div class="wheel-card">
+                <label class="form-label" for="wheelSelect">Wybrane koło (to ono jest na nakładce)</label>
+                <select class="form-select" id="wheelSelect"></select>
+
+                <form class="input-group mt-3" id="renameForm" autocomplete="off">
+                    <input type="text" class="form-control" id="renameInput" maxlength="50" required aria-label="Nazwa wybranego koła" />
+                    <button type="submit" class="btn btn-outline-light">Zmień nazwę</button>
+                    <button type="button" class="btn btn-outline-danger" id="deleteWheel">Usuń koło</button>
+                </form>
+            </div>
+
+            <div class="wheel-card">
+                <h2>Nowe koło</h2>
+                <form class="input-group" id="createForm" autocomplete="off">
+                    <input type="text" class="form-control" id="createInput" maxlength="50" required placeholder="Nazwa nowego koła" aria-label="Nazwa nowego koła" />
+                    <button type="submit" class="btn btn-outline-light">Dodaj koło</button>
+                </form>
+            </div>
+
+            <div class="wheel-card">
+                <div class="form-check">
+                    <input type="checkbox" class="form-check-input" id="wheelAnnounce" checked="@Model.Settings.AnnounceInChat" />
+                    <label class="form-check-label" for="wheelAnnounce">Wysyłaj wylosowaną wartość na czat</label>
+                </div>
+                <p class="wheel-hint">Po wyłączeniu wynik widać tylko na nakładce i w historii. Zmiana zapisuje się od razu i działa od następnego zakręcenia.</p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<dialog class="winner-dialog" id="winnerDialog" aria-labelledby="winnerName">
+    <p class="winner-wheel" id="winnerWheel"></p>
+    <h2 id="winnerName"></h2>
+    <p class="winner-error" id="winnerError" role="alert" hidden></p>
+    <div class="winner-actions">
+        <button type="button" class="btn btn-success" id="winnerReroll">Losuj ponownie</button>
+        <button type="button" class="btn btn-danger" id="winnerRemove">Usuń z koła</button>
+        <button type="button" class="btn btn-outline-danger" id="winnerRemoveAll" hidden></button>
+        <button type="button" class="btn btn-outline-light" id="winnerKeep">Zostaw na kole</button>
+    </div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@latest/dist/browser/signalr.min.js"></script>
+<script>
+    window.initialWheelState = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.State, jsonOptions));
+    window.initialWheelAppearance = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Appearance, jsonOptions));
+</script>
+<script src="~/js/wheel.js" asp-append-version="true"></script>
+<script src="~/js/admin-wheel.js" asp-append-version="true"></script>

@@ -20,7 +20,8 @@ public static partial class LotteryValidator
             return "Komenda musi zaczynać się od ! i składać się z liter, cyfr lub _ (bez spacji, do 30 znaków).";
 
         if (command.StartsWith("!bingo", StringComparison.OrdinalIgnoreCase)
-            || command.Equals("!loteria", StringComparison.OrdinalIgnoreCase))
+            || command.Equals("!loteria", StringComparison.OrdinalIgnoreCase)
+            || WheelCommandParser.TryParse(command, out _))
             return "Ta komenda jest zarezerwowana.";
 
         if (candidate.WinnerCount is < 1 or > 100)

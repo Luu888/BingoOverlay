@@ -12,6 +12,7 @@ Widget Bingo 5x5 dla streamerów Twitch, przeznaczony do wyświetlania w OBS. Op
 - ⏱️ Nakładka z odliczaniem (czas, kolor cyfr, tło lub przezroczystość)
 - 🔊 Aktywatory wiadomości: fraza na czacie odtwarza wybrany plik MP3 na nakładce (z cooldownem i wyborem ról)
 - 🎟️ Losowanie: widzowie zapisują się komendą (domyślnie `!ticket`), suby mają większą szansę, zwycięzców losuje timer lub `!loteria losuj`, a wynik trafia na czat i na nakładkę
+- 🎡 Koło fortuny: kilka kół z własnymi polami, kręcone przyciskiem albo komendą `!kolo`, z historią wyników i własnym wyglądem
 - 🎁 Nagrody za punkty kanału: lista nagród i przycisk pobierający nicki osób z nieodebranymi wykupieniami (nick powtórzony tyle razy, ile razy wykupiono nagrodę)
 - 💬 Integracja z czatem Twitch (EventSub) i konfiguracja danych Twitch z poziomu panelu
 - 🖥️ Ikona w zasobniku systemowym (tray) z szybkim dostępem do panelu i adresu nakładki
@@ -103,6 +104,8 @@ Połączenie służy do odbierania wiadomości z czatu, czyli komend bingo i akt
 | Odliczanie | `http://localhost:8888/Countdown` | dowolny (dopasuj do układu) |
 | Losowanie | `http://localhost:8888/Lottery` | np. 800 x 500 (przezroczyste tło, treść pojawia się tylko podczas losowania) |
 
+Koło fortuny: adres `http://localhost:8888/Wheel`, zalecany rozmiar 620 x 720 (przezroczyste tło).
+
 Rozmiar źródła można później zmieniać w OBS, a plansza bingo skaluje się automatycznie. Aktywatory wiadomości odtwarzają dźwięk przez nakładkę bingo, więc źródło musi być aktywne w OBS.
 
 ## 🖥️ Panel admina
@@ -115,6 +118,7 @@ Menu na górze strony udostępnia:
 | **Bingo → Dostosowanie wyglądu** | Kolory, zaokrąglenia, rozmiar kafelków i kolor linii |
 | **Odliczanie → Panel admina** | Ustawienie czasu (w minutach), start, pauza i reset oraz wygląd odliczania |
 | **Losowanie → Panel admina** (`/Admin/Lottery`) | Zakładka **Aktywne losowanie**: wybór losowania i Start, Zamknij zapisy, Losuj teraz, Anuluj oraz lista zapisanych odświeżana na żywo. Zakładka **Zarządzanie**: lista losowań i formularz (nazwa, komenda zapisu, mnożnik szans suba, liczba zwycięzców, timer). Zakładka **Wyniki**: historia losowań ze zwycięzcami i ich szansami oraz przycisk **Losuj ponownie**. Zakładka **Wygląd**: kolory biletu losowania i zwycięzcy, kolor czcionki, kolor i krycie odcinka z licznikiem, podgląd na żywo oraz **Przywróć domyślne** |
+| **Koło fortuny → Panel admina** (`/Admin/Wheel`) | Zakładka **Koło**: pola (każde w osobnej linii), przycisk **Zakręć kołem** i przełącznik widoczności na nakładce. Zakładka **Historia**: ostatnie 100 wyników. Zakładka **Wygląd**: kolory, szerokość koła i czas kręcenia z podglądem. Zakładka **Ustawienia**: dodawanie nowego koła (od razu staje się wybranym), wybór, zmiana nazwy i usuwanie kół oraz czy wysyłać wylosowaną wartość na czat |
 | **Nagrody** (`/Admin/Rewards`) | Lista nagród za punkty kanału. Przycisk **Pobierz listę osób** przy nagrodzie pobiera na żywo nieodebrane wykupienia: nick pojawia się tyle razy, ile razy osoba wykupiła nagrodę (z podsumowaniem i przyciskiem Kopiuj). Aplikacja niczego nie oznacza jako zrealizowane, wykupienia zostają w kolejce Twitcha |
 | **Aktywatory wiadomości → Aktywatory** | Dodawanie fraz z plikami MP3 odtwarzanymi po ich wpisaniu na czacie |
 | **Aktywatory wiadomości → Ustawienia** | Włączanie aktywatorów, dozwolone role (subskrybent, VIP, moderator, streamer) i cooldown |
@@ -182,6 +186,21 @@ Streamer tworzy losowania w **Losowanie → Panel admina → Zarządzanie**, a u
 - Subskrybenci mają większą wagę (domyślnie x5). Szansa na wygraną to waga widza podzielona przez sumę wag wszystkich zapisanych.
 - Wynik pisze na czacie konto streamera: kto wygrał i jaką miał szansę. Nakładka `/Lottery` pokazuje zwycięzców przez 30 sekund.
 - Trwające losowanie jest zapisane w bazie, więc przeżywa restart aplikacji.
+
+## 🎡 Koło fortuny
+
+| Komenda | Opis | Kto może użyć |
+|---|---|---|
+| `!kolo` lub `!koło` | Kręci wybranym kołem | Streamer |
+| `!kolo <nazwa>` | Wybiera koło o tej nazwie i nim kręci | Streamer |
+
+- Koło potrzebuje co najmniej 2 pól (najwyżej 500, po 60 znaków). Powtórzone pole ma większą szansę.
+- Tym samym kołem można kręcić dowolnie wiele razy, wylosowane pole na nim zostaje.
+- Dodanie lub usunięcie pola widać od razu w OBS i w panelu. Zmiany zrobione w trakcie kręcenia pojawiają się po jego zakończeniu.
+- Wynik trafia na czat i do historii dopiero po zatrzymaniu koła. Wysyłanie na czat można wyłączyć w zakładce **Ustawienia**.
+- Po zatrzymaniu koła panel admina pyta, co dalej: **Losuj ponownie**, **Usuń z koła** (jedno wylosowane pole, a przy powtórzeniach także wszystkie takie) albo **Zostaw na kole**.
+- Koło z nagród: w zakładce **Koło** pobierz nagrody z Twitcha, wybierz jedną, wczytaj nieukończone wykupienia i stwórz koło. Niczego nie oznacza jako zrealizowane. Obowiązuje to samo [ograniczenie nagród](#-ograniczenie-nagród-za-punkty) co na stronie **Nagrody**.
+- Powyżej ok. 130 pól koło nie pokazuje napisów na wycinkach, wynik widać na tabliczce.
 
 ## 📄 License
 

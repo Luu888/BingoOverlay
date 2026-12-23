@@ -46,6 +46,10 @@ builder.Services.AddSingleton<TwitchAuthService>();
 builder.Services.AddSingleton<ChannelPointsService>();
 builder.Services.AddSingleton<IChatSender, TwitchChatSender>();
 builder.Services.AddSingleton<ILotteryBroadcaster, HubLotteryBroadcaster>();
+builder.Services.AddScoped<WheelService>();
+builder.Services.AddScoped<WheelAppearanceService>();
+builder.Services.AddSingleton<WheelRuntime>();
+builder.Services.AddSingleton<IWheelBroadcaster, HubWheelBroadcaster>();
 builder.Services.AddSingleton(TimeProvider.System);
 
 builder.Services.AddHostedService<TwitchEventSubService>();
@@ -132,6 +136,10 @@ using (var scope = app.Services.CreateScope())
 
         await db.SaveChangesAsync();
     }
+
+    await scope.ServiceProvider
+        .GetRequiredService<WheelService>()
+        .EnsureDefaultAsync();
 
     if (!await db.MessageTriggerSettings.AnyAsync())
     {

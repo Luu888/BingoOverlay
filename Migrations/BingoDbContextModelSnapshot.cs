@@ -441,6 +441,134 @@ namespace BingoOverlay.Migrations
                     b.ToTable("TwitchCredentials");
                 });
 
+            modelBuilder.Entity("BingoOverlay.Models.Wheel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Wheels");
+                });
+
+            modelBuilder.Entity("BingoOverlay.Models.WheelAppearance", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Color1")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Color2")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Color3")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Color4")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PointerColor")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RimColor")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Size")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SpinSeconds")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("TextColor")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("WheelAppearance");
+                });
+
+            modelBuilder.Entity("BingoOverlay.Models.WheelItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("WheelId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WheelId");
+
+                    b.ToTable("WheelItems");
+                });
+
+            modelBuilder.Entity("BingoOverlay.Models.WheelSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("ActiveWheelId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("AnnounceInChat")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsVisible")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("WheelSettings");
+                });
+
+            modelBuilder.Entity("BingoOverlay.Models.WheelSpin", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("DurationMs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Result")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("SpunAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("WheelName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("WheelSpins");
+                });
+
             modelBuilder.Entity("BingoOverlay.Models.LotteryEntry", b =>
                 {
                     b.HasOne("BingoOverlay.Models.LotteryRun", "Run")
@@ -463,9 +591,23 @@ namespace BingoOverlay.Migrations
                     b.Navigation("Run");
                 });
 
+            modelBuilder.Entity("BingoOverlay.Models.WheelItem", b =>
+                {
+                    b.HasOne("BingoOverlay.Models.Wheel", null)
+                        .WithMany("Items")
+                        .HasForeignKey("WheelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("BingoOverlay.Models.LotteryRun", b =>
                 {
                     b.Navigation("Winners");
+                });
+
+            modelBuilder.Entity("BingoOverlay.Models.Wheel", b =>
+                {
+                    b.Navigation("Items");
                 });
 #pragma warning restore 612, 618
         }

@@ -117,6 +117,10 @@ http://localhost:8888/Lottery
 Szerokość: 700
 Wysokość: 700
 
+Koło fortuny:
+http://localhost:8888/Wheel
+(zalecany rozmiar 620 x 720)
+
 Rozmiar można później zmieniać w OBS - plansza skaluje się automatycznie.
 
 Dźwięki aktywatorów wiadomości odtwarzane są przez nakładkę bingo,
@@ -164,6 +168,18 @@ Losowanie
 - Panel admina, zakładka Wygląd - kolory biletu losowania i zwycięzcy, kolor
   czcionki, kolor i krycie odcinka z licznikiem, podgląd na żywo oraz
   Przywróć domyślne (zmiana działa w OBS od razu po zapisaniu)
+
+
+Koło fortuny
+- Nakładka OBS - adres http://localhost:8888/Wheel
+- Panel admina, zakładka Koło - pola wybranego koła (każde pole w osobnej linii),
+  przycisk Zakręć kołem, widoczność na nakładce
+- Po wylosowaniu panel pyta: Losuj ponownie, Usuń z koła lub Zostaw na kole
+- Koło z nagród za punkty (zakładka Koło): Pobierz nagrody z Twitcha, wybierz
+  nagrodę, Wczytaj wykupienia, Stwórz koło
+- Panel admina, zakładka Historia - ostatnie 100 wyników
+- Panel admina, zakładka Wygląd - kolory, szerokość koła i czas kręcenia
+- Panel admina, zakładka Ustawienia - dodawanie, wybór, zmiana nazwy i usuwanie kół oraz wysyłanie wylosowanej wartości na czat
 
 
 Komendy Twitch
@@ -222,6 +238,16 @@ Kończy trwające losowanie od razu, bez względu na timer. Tylko streamer.
 Losowanie kończy się też po upływie timera (jeśli jest ustawiony).
 Zwycięzcy są różnymi osobami. Subskrybenci mają większą szansę (domyślnie x5).
 Wynik pojawia się na czacie i na nakładce.
+
+
+!kolo  (albo !koło)
+
+Kręci wybranym kołem fortuny. Tylko streamer.
+
+
+!kolo <nazwa>
+
+Kręci kołem o podanej nazwie. Tylko streamer.
 
 
 Uprawnienia
