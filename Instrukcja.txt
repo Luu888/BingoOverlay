@@ -207,7 +207,8 @@ to nie dotyczy). "!wyscig stop" przerywa, tylko streamer.
 
 !jade
 
-Dołącza do wyścigu w czasie zapisów. Potrzeba co najmniej 2 osób.
+Dołącza do wyścigu w czasie zapisów. Wystarczy 1 osoba, ale do rankingu
+liczą się tylko wyścigi z co najmniej 2 zawodnikami.
 
 
 !go

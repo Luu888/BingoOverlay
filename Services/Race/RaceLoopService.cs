@@ -66,13 +66,17 @@ public class RaceLoopService : BackgroundService
             _ = LoadAvatarsAsync(tick.AvatarUserIds);
 
         if (tick.Aborted && tick.Announce)
-            _ = SayAsync("🍬 Za mało cukierków na starcie (potrzeba co najmniej 2). Wyścig odwołany.");
+            _ = SayAsync("🍬 Nikt nie stanął na starcie. Wyścig odwołany.");
 
         if (tick.Results == null)
             return;
 
-        using (var scope = _scopeFactory.CreateScope())
+        if (tick.Results.Count > 1)
+        {
+            using var scope = _scopeFactory.CreateScope();
+
             await scope.ServiceProvider.GetRequiredService<RaceService>().SaveResultsAsync(tick.Results);
+        }
 
         if (tick.Announce)
         {

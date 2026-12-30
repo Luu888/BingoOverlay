@@ -217,7 +217,7 @@ Nakładka: `http://localhost:8888/Race`, zalecany rozmiar 900 x 650 (przezroczys
 - **Ranking**: wygrane, miejsca na podium i starty każdego widza, 20 ostatnich wyścigów oraz zerowanie.
 - **Ustawienia**: komendy, role mogące otwierać zapisy, odstęp między wyścigami, czas zapisów, długość biegu, liczba torów (2–12), doping, komunikaty na czacie, tytuł, kolory i szerokość nakładki.
 - Naraz trwa tylko jeden wyścig. Z czatu można go włączyć co 5 minut (ustawienie, 0 wyłącza). Streamera i panelu odstęp nie dotyczy.
-- Do startu potrzeba co najmniej 2 chętnych. Gdy jest ich więcej niż torów, zawodnicy są losowani.
+- Wystarczy 1 chętny, ale taki samotny wyścig nie liczy się do rankingu. Gdy jest ich więcej niż torów, zawodnicy są losowani.
 
 ## 📄 License
 

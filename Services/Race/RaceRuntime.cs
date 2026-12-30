@@ -192,7 +192,7 @@ public class RaceRuntime
             switch (_phase)
             {
                 case RacePhase.Joining when now >= _phaseEndsAt:
-                    if (_racers.Count < 2)
+                    if (_racers.Count == 0)
                     {
                         aborted = true;
                         _phase = RacePhase.Idle;
