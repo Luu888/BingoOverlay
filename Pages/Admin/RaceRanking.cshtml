@@ -1,0 +1,84 @@
+@page
+@model BingoOverlay.Pages.Admin.RaceRankingModel
+
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Ranking wyścigów";
+}
+
+<link rel="stylesheet" href="~/css/admin.css" />
+<link rel="stylesheet" href="~/css/admin-lottery.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/admin-wheel.css" asp-append-version="true" />
+
+<div class="admin-container lottery-admin">
+
+    <h1>🏆 Ranking wyścigów</h1>
+
+    <div class="wheel-card">
+        <h2>Zawodnicy</h2>
+
+        @if (Model.Ranking.Count == 0)
+        {
+            <p class="wheel-hint">Ranking jest pusty. Zapełni się po pierwszym wyścigu z czatem.</p>
+        }
+        else
+        {
+            <table class="table table-dark align-middle lottery-table">
+                <thead>
+                    <tr>
+                        <th>Miejsce</th>
+                        <th>Widz</th>
+                        <th>Wygrane</th>
+                        <th>Podium</th>
+                        <th>Starty</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (var i = 0; i < Model.Ranking.Count; i++)
+                    {
+                        var row = Model.Ranking[i];
+                        <tr>
+                            <td>@(i switch { 0 => "🥇", 1 => "🥈", 2 => "🥉", _ => (i + 1).ToString() })</td>
+                            <td>@row.Name</td>
+                            <td>@row.Wins</td>
+                            <td>@row.Podiums</td>
+                            <td>@row.Starts</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+
+    @if (Model.History.Count > 0)
+    {
+        <div class="wheel-card">
+            <h2>Ostatnie wyścigi</h2>
+            <table class="table table-dark align-middle lottery-table">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Zawodników</th>
+                        <th>Podium</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var race in Model.History)
+                    {
+                        <tr>
+                            <td>@race.FinishedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>@race.Racers</td>
+                            <td>@string.Join(", ", race.Podium.Select((name, i) => $"{i + 1}. {name}"))</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <form method="post" asp-page-handler="Reset"
+              onsubmit="return confirm('Wyzerować ranking i historię wyścigów? Tego nie da się cofnąć.')">
+            <button type="submit" class="btn btn-outline-danger">Wyzeruj ranking</button>
+        </form>
+    }
+
+</div>

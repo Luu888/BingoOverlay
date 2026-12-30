@@ -184,7 +184,36 @@ Koło fortuny
 - Panel admina, zakładka Ustawienia - dodawanie, wybór, zmiana nazwy i usuwanie kół oraz wysyłanie wylosowanej wartości na czat
 
 
+Wyścig cukierków
+- Nakładka OBS - adres http://localhost:8888/Race (zalecany rozmiar 900 x 650,
+  widoczna tylko podczas wyścigu i przez chwilę po nim)
+- Panel admina - Otwórz zapisy, Przerwij wyścig, Wyścig próbny (boty, bez
+  czatu i rankingu) oraz podgląd na żywo
+- Ranking - wygrane, podium i starty widzów, ostatnie wyścigi, zerowanie
+- Ustawienia - komendy, czas zapisów, długość biegu, liczba torów, doping,
+  komunikaty na czacie, tytuł (domyślnie "Landrynkowy wyścig"), kolory
+  i szerokość
+
+
 Komendy Twitch
+
+!wyscig  (albo !wyścig)
+
+Otwiera zapisy do wyścigu cukierków. Mogą to zrobić streamer, moderatorzy,
+VIP-y i subskrybenci (role wybierasz w ustawieniach). Naraz trwa jeden wyścig,
+a z czatu można go włączyć co 5 minut (do zmiany w ustawieniach; streamera
+to nie dotyczy). "!wyscig stop" przerywa, tylko streamer.
+
+
+!jade
+
+Dołącza do wyścigu w czasie zapisów. Potrzeba co najmniej 2 osób.
+
+
+!go
+
+Doping własnego cukierka podczas biegu. To tylko efekt, nie przyspiesza.
+
 
 !bingo <numer>
 

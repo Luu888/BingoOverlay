@@ -1,0 +1,25 @@
+@page
+@model RaceModel
+
+@{
+    Layout = "_OverlayLayout";
+}
+
+<div id="raceStage"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@latest/dist/browser/signalr.min.js"></script>
+<script>
+    window.initialRaceState = @Html.Raw(Model.StateJson);
+    window.initialRaceAppearance = @Html.Raw(Model.AppearanceJson);
+</script>
+<script src="~/js/race.js" asp-append-version="true"></script>
+<script>
+    const raceView = createRaceView(document.getElementById("raceStage"), window.initialRaceAppearance);
+
+    raceView.render(window.initialRaceState);
+
+    connectRaceHub({
+        RaceUpdated: state => raceView.render(state),
+        RaceAppearanceUpdated: look => raceView.setAppearance(look)
+    }, () => location.reload());
+</script>

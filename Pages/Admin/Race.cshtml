@@ -1,0 +1,47 @@
+@page
+@model BingoOverlay.Pages.Admin.RaceModel
+
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = Model.Settings.Title;
+    var jsonOptions = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web);
+}
+
+@Html.AntiForgeryToken()
+
+<link rel="stylesheet" href="~/css/admin.css" />
+<link rel="stylesheet" href="~/css/admin-lottery.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/admin-wheel.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/race.css" asp-append-version="true" />
+
+<div class="admin-container lottery-admin">
+
+    <h1>🍬 @Model.Settings.Title</h1>
+
+    <div class="alert alert-danger" id="raceError" role="alert" hidden></div>
+
+    <div class="wheel-card">
+        <div class="status-actions">
+            <button type="button" class="btn btn-success btn-lg" id="startRace">Otwórz zapisy</button>
+            <button type="button" class="btn btn-outline-light" id="demoRace">Wyścig próbny</button>
+            <button type="button" class="btn btn-outline-danger" id="cancelRace">Przerwij wyścig</button>
+        </div>
+        <p class="wheel-hint mt-3">
+            Z czatu: <code>!wyscig</code> otwiera zapisy (role i odstęp ustawisz w Ustawieniach), <code>!wyscig stop</code> przerywa i jest tylko dla streamera.
+            Widzowie dołączają komendą <code>@Model.Settings.JoinCommand</code>.
+            Wyścig próbny z botami nie trafia do rankingu ani na czat.
+        </p>
+    </div>
+
+    <p class="wheel-hint" id="raceIdle">Żaden wyścig nie trwa. Tu pojawi się podgląd nakładki.</p>
+    <div id="raceStage"></div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@latest/dist/browser/signalr.min.js"></script>
+<script>
+    window.initialRaceState = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.State, jsonOptions));
+    window.initialRaceAppearance = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Settings, jsonOptions));
+</script>
+<script src="~/js/race.js" asp-append-version="true"></script>
+<script src="~/js/admin-race.js" asp-append-version="true"></script>

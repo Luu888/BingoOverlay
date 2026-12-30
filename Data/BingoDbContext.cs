@@ -31,8 +31,18 @@ public class BingoDbContext : DbContext
     public DbSet<WheelSettings> WheelSettings => Set<WheelSettings>();
     public DbSet<WheelAppearance> WheelAppearance => Set<WheelAppearance>();
 
+    public DbSet<Race> Races => Set<Race>();
+    public DbSet<RaceParticipant> RaceParticipants => Set<RaceParticipant>();
+    public DbSet<RaceSettings> RaceSettings => Set<RaceSettings>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<Race>()
+            .HasMany(x => x.Participants)
+            .WithOne()
+            .HasForeignKey(x => x.RaceId)
+            .OnDelete(DeleteBehavior.Cascade);
+
         modelBuilder.Entity<Lottery>()
             .HasIndex(x => x.Name)
             .IsUnique();

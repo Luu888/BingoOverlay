@@ -13,6 +13,7 @@ Widget Bingo 5x5 dla streamerów Twitch, przeznaczony do wyświetlania w OBS. Op
 - 🔊 Aktywatory wiadomości: fraza na czacie odtwarza wybrany plik MP3 na nakładce (z cooldownem i wyborem ról)
 - 🎟️ Losowanie: widzowie zapisują się komendą (domyślnie `!ticket`), suby mają większą szansę, zwycięzców losuje timer lub `!loteria losuj`, a wynik trafia na czat i na nakładkę
 - 🎡 Koło fortuny: kilka kół z własnymi polami, kręcone przyciskiem albo komendą `!kolo`, z historią wyników i własnym wyglądem
+- 🍬 Landrynkowy wyścig (tytuł można zmienić): widzowie dołączają z czatu, dopingują swoje cukierki, a wygrane trafiają do rankingu
 - 🎁 Nagrody za punkty kanału: lista nagród i przycisk pobierający nicki osób z nieodebranymi wykupieniami (nick powtórzony tyle razy, ile razy wykupiono nagrodę)
 - 💬 Integracja z czatem Twitch (EventSub) i konfiguracja danych Twitch z poziomu panelu
 - 🖥️ Ikona w zasobniku systemowym (tray) z szybkim dostępem do panelu i adresu nakładki
@@ -200,6 +201,23 @@ Streamer tworzy losowania w **Losowanie → Panel admina → Zarządzanie**, a u
 - Po zatrzymaniu koła panel admina pyta, co dalej: **Losuj ponownie**, **Usuń z koła** (jedno wylosowane pole, a przy powtórzeniach także wszystkie takie) albo **Zostaw na kole**.
 - Koło z nagród: w zakładce **Koło** pobierz nagrody z Twitcha, wybierz jedną, wczytaj nieukończone wykupienia i stwórz koło. Niczego nie oznacza jako zrealizowane. Obowiązuje to samo [ograniczenie nagród](#-ograniczenie-nagród-za-punkty) co na stronie **Nagrody**.
 - Powyżej ok. 130 pól koło nie pokazuje napisów na wycinkach, wynik widać na tabliczce.
+
+## 🍬 Landrynkowy wyścig
+
+Nakładka: `http://localhost:8888/Race`, zalecany rozmiar 900 x 650 (przezroczyste tło, widoczna tylko podczas wyścigu i przez 12 sekund po nim).
+
+| Komenda | Opis | Kto może użyć |
+|---|---|---|
+| `!wyscig` lub `!wyścig` | Otwiera zapisy | Streamer oraz (można wyłączyć) moderatorzy, VIP-y i subskrybenci |
+| `!wyscig stop` | Przerywa wyścig | Streamer |
+| `!jade` (można zmienić) | Dołącza do wyścigu w czasie zapisów | Wszyscy |
+| `!go` (można zmienić) | Doping: efekt na własnym cukierku, nie przyspiesza, domyślnie najwyżej raz na 3 s | Uczestnicy |
+
+- **Wyścig cukierków → Panel admina**: otwarcie zapisów, przerwanie, wyścig próbny z botami (bez czatu i rankingu) i podgląd na żywo.
+- **Ranking**: wygrane, miejsca na podium i starty każdego widza, 20 ostatnich wyścigów oraz zerowanie.
+- **Ustawienia**: komendy, role mogące otwierać zapisy, odstęp między wyścigami, czas zapisów, długość biegu, liczba torów (2–12), doping, komunikaty na czacie, tytuł, kolory i szerokość nakładki.
+- Naraz trwa tylko jeden wyścig. Z czatu można go włączyć co 5 minut (ustawienie, 0 wyłącza). Streamera i panelu odstęp nie dotyczy.
+- Do startu potrzeba co najmniej 2 chętnych. Gdy jest ich więcej niż torów, zawodnicy są losowani.
 
 ## 📄 License
 

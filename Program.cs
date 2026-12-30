@@ -50,10 +50,14 @@ builder.Services.AddScoped<WheelService>();
 builder.Services.AddScoped<WheelAppearanceService>();
 builder.Services.AddSingleton<WheelRuntime>();
 builder.Services.AddSingleton<IWheelBroadcaster, HubWheelBroadcaster>();
+builder.Services.AddScoped<RaceService>();
+builder.Services.AddSingleton<RaceRuntime>();
+builder.Services.AddSingleton<TwitchAvatarService>();
 builder.Services.AddSingleton(TimeProvider.System);
 
 builder.Services.AddHostedService<TwitchEventSubService>();
 builder.Services.AddHostedService<LotteryTimerService>();
+builder.Services.AddHostedService<RaceLoopService>();
 
 
 var app = builder.Build();

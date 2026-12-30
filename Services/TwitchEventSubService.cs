@@ -95,6 +95,8 @@ public class TwitchEventSubService : BackgroundService
 
         await HandleWheelAsync(message, permission);
 
+        await HandleRaceAsync(message, eventData, badges);
+
         var hasPermission = await IsAllowedUserAsync(badges);
 
         if (!hasPermission)
@@ -175,6 +177,47 @@ public class TwitchEventSubService : BackgroundService
         catch (Exception ex)
         {
             Console.WriteLine($"Wheel chat error: {ex.Message}");
+        }
+    }
+
+    private async Task HandleRaceAsync(
+        string? message,
+        JsonElement eventData,
+        JsonElement badges)
+    {
+        if (message == null || !message.TrimStart().StartsWith('!'))
+            return;
+
+        try
+        {
+            var chatterId = eventData.GetProperty("chatter_user_id").GetString() ?? string.Empty;
+            var chatterName = eventData.GetProperty("chatter_user_name").GetString() ?? chatterId;
+
+            using var scope = _scopeFactory.CreateScope();
+
+            var roles = badges.EnumerateArray()
+                .Select(x => x.GetProperty("set_id").GetString())
+                .ToHashSet();
+
+            var chatter = new RaceChatter(
+                chatterId,
+                chatterName,
+                roles.Contains("broadcaster"),
+                roles.Contains("moderator"),
+                roles.Contains("vip"),
+                roles.Contains("subscriber") || roles.Contains("founder"));
+
+            await RaceChatRouter.HandleAsync(
+                message,
+                chatter,
+                scope.ServiceProvider.GetRequiredService<RaceRuntime>(),
+                scope.ServiceProvider.GetRequiredService<RaceService>(),
+                scope.ServiceProvider.GetRequiredService<IChatSender>(),
+                DateTime.UtcNow);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Race chat error: {ex.Message}");
         }
     }
 

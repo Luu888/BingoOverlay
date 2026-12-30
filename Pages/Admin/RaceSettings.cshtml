@@ -1,0 +1,152 @@
+@page
+@model BingoOverlay.Pages.Admin.RaceSettingsModel
+
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Ustawienia wyścigu";
+    var jsonOptions = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web);
+    var s = Model.Settings;
+    var colors = new (string Name, string Label, string Value)[]
+    {
+        ("trackColor", "Tor i tablica", s.TrackColor),
+        ("stripeColor", "Paski i podium", s.StripeColor),
+        ("textColor", "Napisy", s.TextColor),
+        ("accentColor", "Wyróżnienia", s.AccentColor)
+    };
+    var numbers = new (string Name, string Label, int Value, int Min, int Max)[]
+    {
+        ("JoinSeconds", "Czas zapisów (sekundy)", s.JoinSeconds, 10, 180),
+        ("RaceSeconds", "Przybliżona długość biegu (sekundy)", s.RaceSeconds, 10, 60),
+        ("MaxRacers", "Liczba torów (gdy chętnych jest więcej, losujemy)", s.MaxRacers, 2, 12),
+        ("BoostCooldownSeconds", "Przerwa między dopingiem jednego widza (sekundy)", s.BoostCooldownSeconds, 1, 10),
+        ("CooldownMinutes", "Odstęp między wyścigami z czatu (minuty, 0 wyłącza)", s.CooldownMinutes, 0, 120)
+    };
+    var roles = new (string Name, string Label, bool Value)[]
+    {
+        ("StartSubscribers", "Subskrybenci", s.StartSubscribers),
+        ("StartVips", "VIP-y", s.StartVips),
+        ("StartModerators", "Moderatorzy", s.StartModerators)
+    };
+}
+
+<link rel="stylesheet" href="~/css/admin.css" />
+<link rel="stylesheet" href="~/css/admin-lottery.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/admin-wheel.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/race.css" asp-append-version="true" />
+
+<div class="admin-container lottery-admin">
+
+    <h1>⚙️ Ustawienia wyścigu</h1>
+
+    @if (Model.Error != null)
+    {
+        <div class="alert alert-danger" role="alert">@Model.Error</div>
+    }
+    else if (Model.Saved)
+    {
+        <div class="alert alert-success" role="status">Zapisano</div>
+    }
+
+    <form method="post" asp-page-handler="Rules" class="wheel-card" autocomplete="off">
+        <h2>Zasady</h2>
+
+        <label class="form-label" for="JoinCommand">Komenda zapisu</label>
+        <input class="form-control mb-3" id="JoinCommand" name="JoinCommand" value="@s.JoinCommand" maxlength="25" required />
+
+        <label class="form-label" for="BoostCommand">Komenda dopingu</label>
+        <input class="form-control mb-3" id="BoostCommand" name="BoostCommand" value="@s.BoostCommand" maxlength="25" required />
+
+        @foreach (var number in numbers)
+        {
+            <label class="form-label" for="@number.Name">@number.Label</label>
+            <input type="number" class="form-control mb-3" id="@number.Name" name="@number.Name"
+                   value="@number.Value" min="@number.Min" max="@number.Max" required />
+        }
+
+        <fieldset class="mb-3">
+            <legend class="form-label fs-6">Kto może otworzyć zapisy komendą !wyscig (streamer zawsze)</legend>
+            @foreach (var role in roles)
+            {
+                <div class="form-check mb-1">
+                    <input type="checkbox" class="form-check-input" id="@role.Name" name="@role.Name" value="true" checked="@role.Value" />
+                    <label class="form-check-label" for="@role.Name">@role.Label</label>
+                </div>
+            }
+        </fieldset>
+
+        <div class="form-check mb-2">
+            <input type="checkbox" class="form-check-input" id="BoostEnabled" name="BoostEnabled" value="true" checked="@s.BoostEnabled" />
+            <label class="form-check-label" for="BoostEnabled">Widzowie mogą dopingować swój cukierek (tylko efekt, nie przyspiesza)</label>
+        </div>
+
+        <div class="form-check mb-3">
+            <input type="checkbox" class="form-check-input" id="AnnounceInChat" name="AnnounceInChat" value="true" checked="@s.AnnounceInChat" />
+            <label class="form-check-label" for="AnnounceInChat">Ogłaszaj zapisy i wyniki na czacie</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Zapisz zasady</button>
+    </form>
+
+    <div class="wheel-card">
+        <h2>Wygląd</h2>
+
+        <form method="post" asp-page-handler="Look" class="appearance-form" id="lookForm" autocomplete="off">
+            <label class="range-field">
+                <span>Tytuł na nakładce</span>
+                <input type="text" class="form-control" name="title" value="@s.Title" maxlength="40" required />
+            </label>
+
+            <div class="appearance-group">
+                @foreach (var color in colors)
+                {
+                    <label class="color-field">
+                        <input type="color" name="@color.Name" value="@color.Value" />
+                        <span>@color.Label</span>
+                    </label>
+                }
+            </div>
+
+            <label class="range-field">
+                <span>Szerokość w OBS: <strong id="widthValue">@s.Width</strong> px</span>
+                <input type="range" name="width" min="500" max="1600" step="10" value="@s.Width" />
+            </label>
+
+            <div class="appearance-actions">
+                <button type="submit" class="btn btn-primary">Zapisz wygląd</button>
+                <button type="submit" class="btn btn-outline-light" formaction="?handler=ResetLook">Przywróć domyślne</button>
+            </div>
+        </form>
+
+        <div class="appearance-preview mt-3">
+            <div id="previewRace"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    window.initialRaceAppearance = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(s, jsonOptions));
+</script>
+<script src="~/js/race.js" asp-append-version="true"></script>
+<script>
+    const lookForm = document.getElementById("lookForm");
+    const preview = createRaceView(document.getElementById("previewRace"), window.initialRaceAppearance);
+
+    preview.render({
+        phase: "racing",
+        demo: false,
+        remainingMs: 0,
+        joinedCount: 3,
+        boostEnabled: true,
+        boostCommand: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(s.BoostCommand)),
+        racers: ["Kasia", "Marek", "Ola"].map((name, index) => ({
+            name, candy: index * 2, color: index, progress: [.45, .7, .25][index], place: 0, boosted: index === 1
+        }))
+    });
+
+    lookForm.addEventListener("input", () => {
+        const look = Object.fromEntries(new FormData(lookForm));
+
+        document.getElementById("widthValue").textContent = look.width;
+        preview.setAppearance(look);
+    });
+</script>
